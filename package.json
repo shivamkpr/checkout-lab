@@ -1,0 +1,23 @@
+{
+  "name": "checkout-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A fictional checkout experiment. Find a broken journey, make a rollout decision and check the fix.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "test": "node --test",
+    "build": "vite build",
+    "preview": "node preview.js"
+  },
+  "engines": { "node": ">=22.12" },
+  "dependencies": {
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
+  },
+  "devDependencies": {
+    "express": "^5.2.1",
+    "vite": "^8.0.3",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}
