@@ -4,11 +4,11 @@
 
 I built a short, interactive experiment for a fictional record store. You can try the broken cart, decide whether to roll out one-tap checkout and compare your call with a rule set before the test. All counts are invented. This is a product decision exercise, not a live store, customer study or sales claim.
 
-![Checkout Lab: compare the two funnels, try a mobile checkout with no Pay button and choose a rollout action.](checkout.png)
+![Checkout Lab: compare the two funnels, try each checkout and choose a rollout action.](checkout.png)
 
 ## Try it
 
-1. Choose **Mobile**, then **Rates**. Select a funnel row to see which carts stopped there. Switch the replay to **Control** and try paying.
+1. Choose **Mobile**, then **Rates**. Select a funnel row to see which carts stopped there. Try paying in the replay, then switch it to **Variant**.
 2. Check **Desktop** before choosing **Hold**, **Fix & retest** or **Expand gradually**. Changing the filter never changes the release rule.
 3. Open **After the repair**. Try the fallback and make a second call. Download both cohorts as a CSV or save your decision and the evidence as Markdown.
 

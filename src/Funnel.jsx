@@ -29,7 +29,7 @@ function Rate({ label, metric, primary }) {
 
 export default function Funnel({ pair, device, setDevice }) {
   const [show, setShow] = useState('Counts');
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(0);
   const before = outcomes(pair.control);
   const after = outcomes(pair.variant);
   function detail(index) {

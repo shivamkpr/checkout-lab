@@ -93,7 +93,7 @@ function App() {
             <><em className="gain">{count(all.orderGap)} more orders.</em> Ship it?</> :
             <>Where did <em className="loss">{count(-all.orderGap)} orders</em> go?</>}</h1>
           <p>{repaired ? 'We tested a backup Pay button against a fresh control.' :
-            'Some shoppers never saw Pay.'}{' '}
+            'Find the step where the new checkout lost them.'}{' '}
             Each group had {count(all.control.eligible)} carts across both devices.
             Banks approved <strong>{pct(all.approval.b)} of attempts</strong> in both groups.</p>
         </div>

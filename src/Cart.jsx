@@ -20,7 +20,7 @@ function Sleeve() {
 }
 
 export default function Cart({ segment, repaired }) {
-  const [arm, setArm] = useState('Variant');
+  const [arm, setArm] = useState(repaired ? 'Variant' : 'Control');
   const [step, setStep] = useState('cart');
   const mobile = segment.device === 'Mobile';
   const missing = mobile && !repaired && arm === 'Variant';
