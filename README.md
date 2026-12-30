@@ -1,5 +1,7 @@
 # Checkout Lab
 
+[**Try the demo**](https://shivamkpr.github.io/checkout-lab/) · [The decision](#the-decision) · [Run locally](#run-locally)
+
 **The bank approved 95% of payment attempts in both groups. The new checkout still had 1,900 fewer orders.** A shopper who never sees Pay never reaches the bank.
 
 I built a short, interactive experiment for a fictional record store. You can try the broken cart, decide whether to roll out one-tap checkout and compare your call with a rule set before the test. All counts are invented. This is a product decision exercise, not a live store, customer study or sales claim.
@@ -25,6 +27,8 @@ npm run preview
 ```
 
 Open [localhost:4173](http://127.0.0.1:4173), or double-click the built **dist/index.html**. That single file includes all styles, scripts, artwork and dependency notices and works offline. For development use `npm run dev`; for the model and export tests use `npm test`.
+
+The demo is a copy of that built file at **docs/index.html**. After a change, build again and replace it.
 
 ## The decision
 
@@ -66,3 +70,5 @@ For independent control and variant proportions `a` and `b`, the interval in pp 
 Before a real launch I would agree on the minimum worthwhile improvement with finance, size the test, choose a fixed readout window, and check assignment balance and logging. I would compare completed, non-refunded orders per eligible shopper after the return window, not just initial orders. A rise in duplicate charges, refunds or support contacts would pause expansion even if the lab's rule passed.
 
 To test the lab itself, give a reviewer the assignment **"Decide what ships and tell me who could still be harmed."** Without prompting, record whether they check both devices, name the missing denominator and compare the repair with its own control. Report completions over attempts and the mistakes, not just positive feedback. No usability results are claimed here.
+
+This is a personal portfolio prototype. An AI coding assistant helped design and implement it.
