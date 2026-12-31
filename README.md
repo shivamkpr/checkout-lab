@@ -163,3 +163,9 @@ If I send you a link with your name in it, it asks before counting your visits. 
 A link you share carries what's needed to open it: your call in scrambled form, so a colleague won't read it by accident, and your numbers if it's your own test or your own ship rule. It isn't encrypted. The calendar reminder's link does the same unless you untick the box. All of it sits after the # in the address, which browsers don't send to servers. A team vote is a line of text with your name on it, and it goes only where you paste it.
 
 This is a personal project. An AI coding assistant helped design and build it.
+
+## License
+
+[MIT](LICENSE). You can use, change and share this code, as long as you keep the copyright notice.
+
+Two things have their own licenses. The test results in [asos.js](src/asos.js) are a summary of the [ASOS Digital Experiments Dataset](https://osf.io/64jsb/), which is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The built page contains React and two fonts, and their licenses are inside it.
