@@ -19,13 +19,21 @@ function Checkout({ name, taps, store, done, asking }) {
   );
 }
 
-export default function Intro({ store, hint, onStart }) {
+// The usual opening starts with the decision. The other one says what this is first (see opening.js).
+export default function Intro({ store, hint, explain, onStart }) {
   return (
     <main className="intro">
       <div className="pitch">
-        <h1 tabIndex="-1">One-tap checkout won its test. <span>Would you ship it?</span></h1>
-        <p className="lede">A record shop removed the confirm step and tested it
-          on {count(2 * store.carts)} carts. The call is yours.</p>
+        {explain ? <>
+          <h1 tabIndex="-1">Get better at the call after the A/B test.</h1>
+          <p className="lede">Each case is a finished test from an invented shop. Ship it, hold it or change it, and say how sure you are.
+            Then see what your call was worth that day, and what happened next.</p>
+          <p className="lede">First up: one-tap checkout won its test.</p>
+        </> : <>
+          <h1 tabIndex="-1">One-tap checkout won its test. <span>Would you ship it?</span></h1>
+          <p className="lede">A record shop removed the confirm step and tested it
+            on {count(2 * store.carts)} carts. The call is yours.</p>
+        </>}
         {hint && <p className="theirs">{hint}</p>}
         <div className="start">
           <button className="go" onClick={onStart}>See the results</button>

@@ -9,7 +9,8 @@ const key = 'ship-or-hold.calls';
 export function store(name, value) {
   try {
     if (value === undefined) return JSON.parse(localStorage.getItem(name));
-    localStorage.setItem(name, JSON.stringify(value));
+    if (value === null) localStorage.removeItem(name);
+    else localStorage.setItem(name, JSON.stringify(value));
     return true;
   } catch { return value === undefined ? null : false; }
 }

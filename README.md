@@ -131,6 +131,13 @@ The [model](src/engine.js) is plain functions, and so are the [cases](src/cases.
 
 I'd agree with finance on the smallest win worth having before the test starts, and run it long enough to see the returns. I'd judge it on profit per cart. Orders alone would mislead you, even if you count only the ones people keep: this shop keeps about one more in every 100 carts, and shipping still loses money. I'd also put one-tap behind a switch, so it could be turned off the same day.
 
+## Does it work?
+
+I don't know yet. The sums are tested, but nobody has been counted using it. [Here's how I'll find out](EVIDENCE.md), written before I count anyone:
+
+- **Do people come back without being asked?** At least 5 of 15 have to, or I stop adding cases.
+- **Is it better to start with the decision, or explain first?** An experiment on the first screen, built and switched off. It needs 388 people in each group.
+
 ## Run it locally
 
 With Node.js 22.12 or later:
@@ -147,7 +154,11 @@ The live page is a copy of that file at **docs/index.html**. After a change, bui
 
 ## Privacy
 
-There are no accounts, analytics or server. Your calls, your ship rule and any numbers you put in stay in your browser.
+There are no accounts and no server. Your calls, your ship rule and any numbers you put in stay in your browser.
+
+The page has one experiment in it, which counts how many people open and finish the first case. It's off unless [measure.json](docs/measure.json) has a key in it. When it's on, the footer says so and has a button to opt out, and it never sends who you are or what you chose. [Everything it sends is listed here](EVIDENCE.md#what-it-sends).
+
+If I send you a link with your name in it, it asks before counting your visits. That count stays in your browser too, and you see it before you send it to me.
 
 A link you share carries what's needed to open it: your call in scrambled form, so a colleague won't read it by accident, and your numbers if it's your own test or your own ship rule. It isn't encrypted. The calendar reminder's link does the same unless you untick the box. All of it sits after the # in the address, which browsers don't send to servers. A team vote is a line of text with your name on it, and it goes only where you paste it.
 

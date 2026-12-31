@@ -582,6 +582,13 @@ dialog [role="status"]:empty { display: none; }
 .team .verdict > .aside { max-width: 68ch; margin-top: 12px; }
 .team .lesson { margin-top: clamp(32px, 5vw, 64px); }
 
+/* ---------- A tester's own page ---------- */
+
+.hello .call .quiet { justify-self: center; }
+.facts { display: grid; gap: 26px; }
+.facts dt { font: 740 1.3rem/1.2 var(--display); letter-spacing: -.02em; }
+.facts dd { margin-top: 5px; max-width: 46ch; }
+
 /* Only where there's a real pointer, or the color sticks after a tap. */
 @media (hover: hover) {
   .go:not(:disabled, :active):hover { background: #ff8a64; }
