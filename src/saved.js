@@ -1,7 +1,7 @@
 // Your calls, kept in this browser and nowhere else.
 import { mistakes } from './check.js';
 import { choices } from './engine.js';
-import { levels, read } from './link.js';
+import { known, levels } from './link.js';
 
 const key = 'ship-or-hold.calls';
 
@@ -46,7 +46,7 @@ export function restore(text) {
 /* ---------- The calls made on the invented shops ---------- */
 
 const logKey = 'ship-or-hold.log';
-const played = entry => Boolean(entry && read('#' + entry.id).id === entry.id
+const played = entry => Boolean(entry && known(String(entry.id))
   && choices.includes(entry.choice) && choices.includes(entry.best) && levels[entry.sure]);
 
 export function log() {

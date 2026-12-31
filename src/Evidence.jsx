@@ -50,7 +50,7 @@ function shown(store) {
   };
 }
 
-function Call({ store, choice, sure, onLock }) {
+function Call({ store, choice, sure, action, onLock }) {
   const options = calls(store);
   function lock(event) {
     event.preventDefault();
@@ -71,12 +71,12 @@ function Call({ store, choice, sure, onLock }) {
         {levels.map((level, i) =>
           <Pick key={level} name="sure" value={i} chosen={i === sure}><b>{level}</b></Pick>)}
       </fieldset>
-      <button className="go">Lock it in</button>
+      <button className="go">{action}</button>
     </form>
   );
 }
 
-export default function Evidence({ store, theirs, choice, sure, onLock }) {
+export default function Evidence({ store, hint, choice, sure, action, onLock }) {
   const { shop, subject, headline, lede, figure, sheets, voices } = shown(store);
   const call = useRef(null);
   const [jump, setJump] = useState(false);
@@ -103,7 +103,7 @@ export default function Evidence({ store, theirs, choice, sure, onLock }) {
         <p className="shop"><Cover record={store.record} /><span><b>{shop}</b>{subject}</span></p>
         <h1 tabIndex="-1">{headline}</h1>
         <p className="lede">{lede}</p>
-        {theirs && <p className="theirs">A colleague already made this call. Make yours, and you’ll see theirs.</p>}
+        {hint && <p className="theirs">{hint}</p>}
         {figure && <Exhibit {...figure} />}
         {sheets.map((sheet, i) => <Sheet key={i} {...sheet} />)}
         <div className="voices">
@@ -114,7 +114,7 @@ export default function Evidence({ store, theirs, choice, sure, onLock }) {
             </figure>)}
         </div>
       </div>
-      <div className="side" ref={call}><Call store={store} choice={choice} sure={sure} onLock={onLock} /></div>
+      <div className="side" ref={call}><Call {...{ store, choice, sure, action, onLock }} /></div>
       {jump && <p className="jump"><button className="go" onClick={() => {
         call.current.scrollIntoView();
         call.current.querySelector('input').focus({ preventScroll: true });

@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { brand, source } from './brand.js';
 import { unpack } from './check.js';
 import { list, openStore } from './cases.js';
-import { read, unsealCall, unsealResult } from './link.js';
+import { known, read, unsealCall, unsealResult } from './link.js';
 import { readRule } from './rule.js';
 import { calls, keepLog, log as savedLog, open as openCall } from './saved.js';
 import { newSeed } from './stores.js';
@@ -16,6 +16,7 @@ import Evidence from './Evidence.jsx';
 import Intro from './Intro.jsx';
 import Result from './Result.jsx';
 import Rule from './Rule.jsx';
+import Team, { Sealed } from './Team.jsx';
 import './styles.css';
 
 // The first case and the generated shops open with an introduction. The other cases go straight in.
@@ -38,19 +39,28 @@ function here() {
   }
   if (page === 'rule') return { page, id: parts.join('/'), given: readRule(...parts) };
   if (page === 'cases') return { page, id: '' };
+  const start = id => titled(id) ? 'evidence' : 'intro';
+  if (page === 'team' || page === 'vote') {
+    const test = unpack(parts[0]);
+    const id = test || known(parts[0] || '') ? parts[0] : '';
+    if (!id) return { page: 'team', id };
+    return { page, id, test, step: page === 'team' ? 'collect' : test ? 'evidence' : start(id), ...state };
+  }
   const call = read(page === 'first-test' ? 'orders' : location.hash);
-  return { page: 'case', ...call, step: titled(call.id) ? 'evidence' : 'intro', ...state };
+  return { page: 'case', ...call, step: start(call.id), ...state };
 }
 
 const names = {
   evidence: 'The results', result: 'The call', cases: 'Six calls to make',
   check: 'Check my test', rule: 'Try your ship rule', calls: 'My calls',
+  team: 'Team vote', vote: 'Team vote', sealed: 'Your vote', open: 'The votes', reveal: 'What happened',
 };
 
 const mine = 'Your numbers stay in this browser. The cases are invented, and nothing in them is a real business result.';
 const notes = {
   check: mine, calls: mine,
   rule: 'The 200,000 tests and the record shop are invented. The ASOS results are real.',
+  poll: 'Nothing is sent to a server. The link carries the numbers, and your team’s chat carries the votes.',
 };
 
 const opened = new Map();
@@ -59,13 +69,13 @@ function open(id) {
   return opened.get(id);
 }
 
-function Header({ page }) {
+function Header({ page, quiet }) {
   const mine = calls().length > 0;
   const links = [['cases', 'Cases'], ['check', 'Check my test'], ['rule', 'Ship rules'], ...(mine ? [['calls', 'My calls']] : [])];
   return (
-    <header className={page === 'case' ? 'quietly' : undefined}>
+    <header className={quiet ? 'quietly' : undefined}>
       <a href="#one-tap"><Wordmark /></a>
-      {page === 'case' && <span>An invented shop</span>}
+      {quiet && <span>An invented shop</span>}
       <nav aria-label="Main">{links.map(([key, label]) =>
         <a key={key} href={'#' + key} aria-current={key === page ? 'page' : undefined}>{label}</a>)}</nav>
     </header>
@@ -76,8 +86,11 @@ function App() {
   const [at, setAt] = useState(here);
   const [log, setLog] = useState(savedLog);
   const first = useRef(true);
-  const { page, id, theirs, step, choice, sure, seen } = at;
-  const store = page === 'case' && open(id);
+  const { page, id, test, theirs, step, choice, sure, seen, text } = at;
+  const voting = page === 'vote';
+  const store = (page === 'case' || (id && !test && (voting || page === 'team'))) && open(id);
+  const hint = voting ? 'Your team is voting on this one. Make the call on your own, and you’ll get a sealed vote to send back.'
+    : theirs && 'A colleague already made this call. Make yours, and you’ll see theirs.';
 
   function go(state, hash) {
     history.pushState(state, '', hash);
@@ -93,12 +106,17 @@ function App() {
     keepLog(calls);
   }
 
-  function lock(choice, sure) {
+  function result(choice, sure, hash) {
     const { best } = study(store).worth;
     // Only the first call on a shop counts. After that you know how it went.
     if (!log.some(call => call.id === id)) keep([...log, { id, choice, sure, best }]);
+    go({ step: 'result', choice, sure, seen: false }, hash);
+  }
+
+  function lock(choice, sure) {
     amend({ choice, sure });
-    go({ step: 'result', choice, sure, seen: false });
+    if (voting) go({ step: 'sealed', choice, sure, text });
+    else result(choice, sure);
   }
 
   useEffect(() => {
@@ -109,7 +127,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const name = page === 'case' && titled(id)?.title || names[step] || names[page];
+    const name = page !== 'team' && step !== 'sealed' && store && titled(id)?.title || names[step] || names[page];
     document.title = name ? `${name} | ${brand}` : brand;
     if (first.current) return void (first.current = false);
     document.querySelector('h1').focus({ preventScroll: true });
@@ -119,20 +137,24 @@ function App() {
   const newShop = () => go({ step: 'evidence' }, '#' + newSeed());
   return (
     <>
-      <Header page={page} />
-      {page === 'case' && step === 'intro' && <Intro key={id} store={store} theirs={theirs} onStart={() => go({ step: 'evidence' })} />}
-      {page === 'case' && step === 'evidence' && <Evidence key={id} {...{ store, choice, sure }}
-        theirs={titled(id) && theirs} onLock={lock} />}
-      {page === 'case' && step === 'result' && <Result key={id + choice} {...{ store, theirs, choice, sure, seen, log }}
+      <Header page={page} quiet={page === 'case' || (voting && !test)} />
+      {store && step === 'intro' && <Intro key={id} store={store} hint={hint} onStart={() => go({ step: 'evidence', text })} />}
+      {store && step === 'evidence' && <Evidence key={id} {...{ store, choice, sure }}
+        hint={titled(id) && hint} action={voting ? 'Seal my vote' : 'Lock it in'} onLock={lock} />}
+      {store && step === 'result' && <Result key={id + choice} {...{ store, theirs, choice, sure, seen, log }}
         onSeen={() => { amend({ seen: true }); setAt(here()); }}
         onNew={newShop}
         onBack={() => go({ step: 'evidence', choice, sure })} />}
       {page === 'cases' && <Cases log={log} onNew={newShop} onClear={() => keep([])} />}
+      {page === 'team' && <Team key={id} {...{ id, test, store, step, text, go, amend }} />}
+      {voting && step === 'sealed' && <Sealed {...{ id, choice, sure, text, go }}
+        onSee={store && (() => result(choice, sure, '#' + id))} />}
+      {voting && test && step === 'evidence' && <Check key={id} given={test} hint={hint} onVote={lock} />}
       {page === 'check' && <Check key={id} given={at.given} theirs={at.theirs} ended={at.ended} go={go} />}
       {page === 'rule' && <Rule key={id} given={at.given} />}
       {page === 'calls' && (at.call ? <Call key={id} call={at.call} carried={at.carried} amend={amend} /> : <Calls key="list" go={go} />)}
       <footer>
-        <p>{notes[page] || 'The shop, the tests and the money are all invented. Nothing here is a real business result.'}</p>
+        <p>{notes[test ? 'poll' : page] || 'The shop, the tests and the money are all invented. Nothing here is a real business result.'}</p>
         <p>Made by <a href="https://www.linkedin.com/in/shivamkapoor1607">Shivam Kapoor</a> with an AI coding assistant.{' '}
           <a href={source}>See the code</a>.</p>
       </footer>

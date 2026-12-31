@@ -1,6 +1,6 @@
 # Ship or Hold
 
-[**Make the call**](https://shivamkpr.github.io/checkout-lab/) · [Six cases](https://shivamkpr.github.io/checkout-lab/#cases) · [Check your own test](https://shivamkpr.github.io/checkout-lab/#check) · [Try your ship rule](https://shivamkpr.github.io/checkout-lab/#rule) · [How it's worked out](#how-its-worked-out) · [Run it locally](#run-it-locally)
+[**Make the call**](https://shivamkpr.github.io/checkout-lab/) · [Six cases](https://shivamkpr.github.io/checkout-lab/#cases) · [Check your own test](https://shivamkpr.github.io/checkout-lab/#check) · [Try your ship rule](https://shivamkpr.github.io/checkout-lab/#rule) · [Vote as a team](https://shivamkpr.github.io/checkout-lab/#team) · [How it's worked out](#how-its-worked-out) · [Run it locally](#run-it-locally)
 
 **One-tap checkout won its A/B test. Would you ship it?**
 
@@ -8,7 +8,7 @@ A record shop removed the confirm step from its checkout and got about four more
 
 Ship it, hold it or change it, and say how sure you are. Then see what your call was worth that day, what happened next, and what the other two calls would have done.
 
-That's the first of six cases. Two more pages work on your own tests: one checks a result before you ship it, and the other tries your team's rule for shipping.
+That's the first of six cases. Two more pages work on your own tests: one checks a result before you ship it, and the other tries your team's rule for shipping. Your team can also vote on any of them before anyone speaks.
 
 The shops, the tests and the money are all invented. This is an exercise in judgment, not a customer study or a business result.
 
@@ -94,6 +94,14 @@ The page also uses 78 real tests that [ASOS published](https://osf.io/64jsb/). 2
 
 The [model](src/rule.js) leaves out harm a test can't see, like returns that come later. If a change could do that, use a stricter rule.
 
+## Vote as a team
+
+In most reviews, the first person to speak sets the answer. [Pick a case](https://shivamkpr.github.io/checkout-lab/#team), a shop nobody has seen or a test of your own, and put the invite in your team's chat instead. Everyone gets the same evidence, makes the call alone and pastes back one sealed line, like `Vote from Priya: 7k2`.
+
+Paste the chat into the page and open every vote at once. It shows where you disagree and who should speak first. On a case, it then shows what each call was worth and whether going with the majority would have got it right.
+
+The chat carries the votes, so there's no server and nobody signs up. The seal stops a glance, not a cheat: anyone who reads [the code](src/team.js) could open one.
+
 ## How it's worked out
 
 When the test ends, three things are still unknown: the real lift, the real return rate and how much faster one-tap orders come back. The model plays out 16,384 combinations that fit the test. A call is worth its average profit over the next 90 days of orders, against keeping the old checkout, once every return is in.
@@ -141,6 +149,6 @@ The live page is a copy of that file at **docs/index.html**. After a change, bui
 
 There are no accounts, analytics or server. Your calls, your ship rule and any numbers you put in stay in your browser.
 
-A link you share carries what's needed to open it: your call in scrambled form, so a colleague won't read it by accident, and your numbers if it's your own test or your own ship rule. It isn't encrypted. The calendar reminder's link does the same unless you untick the box. All of it sits after the # in the address, which browsers don't send to servers.
+A link you share carries what's needed to open it: your call in scrambled form, so a colleague won't read it by accident, and your numbers if it's your own test or your own ship rule. It isn't encrypted. The calendar reminder's link does the same unless you untick the box. All of it sits after the # in the address, which browsers don't send to servers. A team vote is a line of text with your name on it, and it goes only where you paste it.
 
 This is a personal project. An AI coding assistant helped design and build it.

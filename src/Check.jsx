@@ -129,7 +129,7 @@ function Room({ test, r }) {
   );
 }
 
-function Decide({ test, r, onSave }) {
+function Decide({ test, r, onSave, voting }) {
   const list = options(test);
   const { many } = kinds[test.kind];
   const [choice, setChoice] = useState(null);
@@ -150,16 +150,16 @@ function Decide({ test, r, onSave }) {
       <label className="sure"><span>How sure are you that {many} will end up at {fixed(r.limit)} or less?</span>
         <output>{sure}%</output>
         <input type="range" min="5" max="95" step="5" value={sure} aria-valuetext={sure + '%'} onChange={event => setSure(Number(event.target.value))} /></label>
-      <label className="mind"><span>What would change your mind?</span>
+      {!voting && <label className="mind"><span>What would change your mind?</span>
         <textarea rows="2" maxLength="400" value={why ?? (choice ? changeMind(test, choice) : '')}
-          placeholder="Pick a call and this fills itself in." onChange={event => setWhy(event.target.value)} /></label>
-      <button className="go" disabled={!choice}>Save my call</button>
-      <p className="aside">You’d look again on {dated(due)}, when the last {many} should be in.</p>
+          placeholder="Pick a call and this fills itself in." onChange={event => setWhy(event.target.value)} /></label>}
+      <button className="go" disabled={!choice}>{voting ? 'Seal my vote' : 'Save my call'}</button>
+      {!voting && <p className="aside">You’d look again on {dated(due)}, when the last {many} should be in.</p>}
     </form>
   );
 }
 
-export default function Check({ given, theirs, ended, go }) {
+export default function Check({ given, theirs, ended, hint, onVote, go }) {
   const [fields, setFields] = useState(() => given ? typed(given) : { ...typed(example), ...store(draftKey) });
   const wrong = mistakes(made(fields));
   const good = useRef(given || example);
@@ -183,7 +183,8 @@ export default function Check({ given, theirs, ended, go }) {
   return (
     <main className={'check' + (broken ? ' stale' : '')}>
       <div className="top">
-        <p className="stamp">{sample ? 'Example numbers' : given ? 'Sent by a colleague' : 'Your numbers'}</p>
+        <p className="stamp">{sample ? 'Example numbers' : !given ? 'Your numbers' : theirs ? 'Sent by a colleague' : 'From a link'}</p>
+        {hint && <p className="theirs">{hint}</p>}
         {given && theirs && <p className="aside">They’ve already made the call on <b>{callIt(test)}</b>. Make yours to see it{ended != null && ', and how it turned out'}.</p>}
         <h1 tabIndex="-1">{broken ? 'Something doesn’t add up.' : headline}</h1>
         <p className="lede">{broken ? 'Fix the numbers marked below and the answer comes back.' : lede}</p>
@@ -191,7 +192,7 @@ export default function Check({ given, theirs, ended, go }) {
       <div className="desk">
         {given ? <div className="numbers"><h2>{callIt(test)}</h2>
           <Sheet rows={rows} />
-          <button className="quiet" onClick={() => { store(draftKey, typed(test)); go(null, '#check'); }}>Try other numbers</button></div>
+          {!onVote && <button className="quiet" onClick={() => { store(draftKey, typed(test)); go(null, '#check'); }}>Try other numbers</button>}</div>
           : <Form fields={fields} wrong={wrong} sample={sample} uneven={r.split.off || test.uneven} set={change => setFields(old => ({ ...old, ...change }))} />}
         <div className="answers" inert={broken}>
           {r.lift > 0 && r.state !== 'unprofitable' && r.state !== 'split' && <Room test={test} r={r} key={pack(test)} />}
@@ -200,14 +201,19 @@ export default function Check({ given, theirs, ended, go }) {
         </div>
       </div>
       <div className="desk decide">
-        <div>
+        {onVote ? <div>
+          <h2>Make the call on your own</h2>
+          <p>You’ll get one line to send back. Your team opens all of them together, so nobody’s answer sways yours.</p>
+        </div> : <div>
           <h2>Make the call before the meeting does</h2>
           <p>Write it down now and you’ll know later whether you were right or just lucky. You’ll get a one-page record,
             a link for a second opinion and a date to look again.</p>
           <p>Not sure where your team should draw the line? <a href="#rule">Try your ship rule.</a></p>
+          {!broken && !r.split.off && <p>Deciding as a group? <a href={'#team/' + pack(test)}>Have everyone vote first.</a></p>}
           <p className="aside">Everything stays in this browser. No sign-up, no server, no tracking of what you type.</p>
-        </div>
-        {!broken && !r.split.off ? <Decide test={test} r={r} onSave={save} key={pack({ ...test, name: '' })} />
+        </div>}
+        {!broken && !r.split.off ? <Decide test={test} r={r} voting={Boolean(onVote)} key={pack({ ...test, name: '' })}
+          onSave={onVote ? ({ choice, sure }) => onVote(choice, sure) : save} />
           : <p className="call">{broken ? 'Fix the numbers marked above to make the call.' : 'Sort out the split first. Everything after it depends on it.'}</p>}
       </div>
     </main>

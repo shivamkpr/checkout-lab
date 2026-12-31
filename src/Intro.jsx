@@ -19,19 +19,19 @@ function Checkout({ name, taps, store, done, asking }) {
   );
 }
 
-export default function Intro({ store, theirs, onStart }) {
+export default function Intro({ store, hint, onStart }) {
   return (
     <main className="intro">
       <div className="pitch">
         <h1 tabIndex="-1">One-tap checkout won its test. <span>Would you ship it?</span></h1>
         <p className="lede">A record shop removed the confirm step and tested it
           on {count(2 * store.carts)} carts. The call is yours.</p>
-        {theirs && <p className="theirs">A colleague already made this call. Make yours, and you’ll see theirs.</p>}
+        {hint && <p className="theirs">{hint}</p>}
         <div className="start">
           <button className="go" onClick={onStart}>See the results</button>
           <span>A minute or two. No sign-up.</span>
         </div>
-        {store === flagship && <p className="aside">Ran a test of your own? <a href="#check">See what its win can afford.</a><br />
+        {store === flagship && !hint && <p className="aside">Ran a test of your own? <a href="#check">See what its win can afford.</a><br />
           Looking for the 1,900 missing orders? <a href="#orders">They have their own case.</a></p>}
       </div>
       <div className="scene">

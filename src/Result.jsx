@@ -25,7 +25,7 @@ function Equation({ bet, luck, result, seen }) {
   );
 }
 
-function Lesson({ store }) {
+export function Lesson({ store }) {
   const { f, worth } = study(store);
   const { headline, note } = store.lesson || lesson(store, f);
   const { lift, returns } = store.truth;
@@ -89,12 +89,12 @@ function Note({ store, choice, sure, address }) {
   );
 }
 
-export function Send({ address, children = 'Send it to a colleague', copied = 'Link copied. They’ll make the call before they see yours.' }) {
+export function Send({ address, message = '', children = 'Send it to a colleague', copied = 'Link copied. They’ll make the call before they see yours.' }) {
   const [sent, setSent] = useState(null);
   async function send() {
     try {
-      if (navigator.share && matchMedia('(pointer: coarse)').matches) return await navigator.share({ url: address });
-      await navigator.clipboard.writeText(address);
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) return await navigator.share({ url: address, ...(message && { text: message }) });
+      await navigator.clipboard.writeText(message ? `${message}\n${address}` : address);
       setSent('copied');
     } catch (error) {
       if (error.name !== 'AbortError') setSent('blocked');

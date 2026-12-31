@@ -11,6 +11,23 @@ function Played({ id, call }) {
   );
 }
 
+export function Shelf({ to, log = [] }) {
+  return (
+    <ol className="shelf">
+      {list.map(({ id, record, title, line }) => {
+        const call = log.find(entry => entry.id === id);
+        return (
+          <li key={id}><a href={to + id}>
+            <Cover record={record} />
+            <b>{title}</b><span>{line}</span>
+            {call && <Played id={id} call={call} />}
+          </a></li>
+        );
+      })}
+    </ol>
+  );
+}
+
 export default function Cases({ log, onNew, onClear }) {
   return (
     <main className="cases">
@@ -18,23 +35,17 @@ export default function Cases({ log, onNew, onClear }) {
         <h1 tabIndex="-1">Six calls to make.</h1>
         <p className="lede">About two minutes each. You make the call, then find out what it was worth and what happened.</p>
       </div>
-      <ol className="shelf">
-        {list.map(({ id, record, title, line }) => {
-          const call = log.find(entry => entry.id === id);
-          return (
-            <li key={id}><a href={'#' + id}>
-              <Cover record={record} />
-              <b>{title}</b><span>{line}</span>
-              {call && <Played id={id} call={call} />}
-            </a></li>
-          );
-        })}
-      </ol>
+      <Shelf to="#" log={log} />
       <section className="more">
         <div>
           <h2>A shop nobody’s seen</h2>
           <p>New prices, new returns, and a new best call each time. There’s no answer to look up.</p>
           <button className="go" onClick={onNew}>Open a new shop</button>
+        </div>
+        <div>
+          <h2>Play it as a team</h2>
+          <p>Everyone makes the call before anyone talks. Then you open the votes together.</p>
+          <a className="plain" href="#team">Start a team vote</a>
         </div>
       </section>
       {log.length > 1 && <section className="so-far">

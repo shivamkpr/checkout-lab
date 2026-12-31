@@ -108,6 +108,7 @@ export function Call({ call: opened, carried, amend }) {
             <h2>{end ? 'Would they have called it?' : 'Get a second opinion'}</h2>
             <p>{end ? 'Send it without the ending. They make the call, then see how it turned out.' : 'They get the same numbers and make the call before they see yours.'} The numbers travel in the link.</p>
             <div className="actions"><Send address={end ? `${link}/${sealResult(pack(test), result.back)}` : link}>{end ? 'Turn it into a case' : 'Send it to a colleague'}</Send></div>
+            {!end && <p>Deciding as a group? <a href={'#team/' + pack(test)}>Have everyone vote first.</a></p>}
           </div>
           {!result && <Finish call={call} onDone={finish} />}
         </div>
