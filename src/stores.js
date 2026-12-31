@@ -92,5 +92,3 @@ export function makeStore(id) {
     return store;
   }
 }
-
-export const openStore = id => id === flagship.id ? flagship : makeStore(id);

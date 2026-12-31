@@ -4,6 +4,7 @@ import { levels } from './link.js';
 import { calls, evidence } from './words.js';
 import { study } from './study.js';
 import { Cover } from './Art.jsx';
+import Exhibit from './Exhibit.jsx';
 
 // Two figures side by side, or one on its own. Open a row to see where they come from.
 export function Row({ label, note, how, old, tap, value, names = ['Old checkout', 'One-tap'] }) {
@@ -28,6 +29,25 @@ export function Pick({ name, value, chosen, onChange, children }) {
       {children}
     </label>
   );
+}
+
+function Sheet({ names, rows }) {
+  return (
+    <div className="sheet">
+      {names && <p className="heads" aria-hidden="true">{names.map(name => <span key={name}>{name}</span>)}</p>}
+      {rows.map(row => <Row key={row.label} names={names} {...row} />)}
+    </div>
+  );
+}
+
+// Every case shows the same things: who, what happened, the figures, two people, and the call.
+function shown(store) {
+  if (store.settle) return store;
+  const { headline, lede, rows, kept, returned, voices } = evidence(store, study(store).f);
+  return {
+    headline, lede, voices, shop: store.record, subject: `${store.format}, $${store.money.price}`,
+    sheets: [{ names: ['Old checkout', 'One-tap'], rows: [...rows, kept, returned] }],
+  };
 }
 
 function Call({ store, choice, sure, onLock }) {
@@ -56,9 +76,8 @@ function Call({ store, choice, sure, onLock }) {
   );
 }
 
-export default function Evidence({ store, choice, sure, onLock }) {
-  const { f } = study(store);
-  const { headline, lede, rows, kept, returned, voices } = evidence(store, f);
+export default function Evidence({ store, theirs, choice, sure, onLock }) {
+  const { shop, subject, headline, lede, figure, sheets, voices } = shown(store);
   const call = useRef(null);
   const [jump, setJump] = useState(false);
 
@@ -79,17 +98,14 @@ export default function Evidence({ store, choice, sure, onLock }) {
   }, []);
 
   return (
-    <main className="evidence">
+    <main className={'evidence' + (figure ? ' own' : '')}>
       <div className="found">
-        <p className="shop"><Cover record={store.record} />
-          <span><b>{store.record}</b>{store.format}, ${store.money.price}</span></p>
+        <p className="shop"><Cover record={store.record} /><span><b>{shop}</b>{subject}</span></p>
         <h1 tabIndex="-1">{headline}</h1>
         <p className="lede">{lede}</p>
-        <div className="sheet">
-          <p className="heads" aria-hidden="true"><span>Old checkout</span><span>One-tap</span></p>
-          {rows.map(row => <Row key={row.label} {...row} />)}
-          <Row {...kept} /><Row {...returned} />
-        </div>
+        {theirs && <p className="theirs">A colleague already made this call. Make yours, and you’ll see theirs.</p>}
+        {figure && <Exhibit {...figure} />}
+        {sheets.map((sheet, i) => <Sheet key={i} {...sheet} />)}
         <div className="voices">
           {voices.map(({ name, role, says }) =>
             <figure key={name}>

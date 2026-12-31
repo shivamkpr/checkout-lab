@@ -3,7 +3,9 @@ import { choices, facts, weigh } from './engine.js';
 import { about, count, percent } from './format.js';
 import { calls } from './words.js';
 import { study } from './study.js';
-import { source } from './brand.js';
+import { slug, source } from './brand.js';
+import { csv } from './experiment.js';
+import { saveFile } from './save.js';
 
 const money = value => '$' + (Number.isInteger(value) ? count(value) : value.toFixed(2));
 
@@ -65,6 +67,28 @@ export function Question({ store }) {
             : 'At these numbers the win loses money at any return rate.'}</p>
           <button className="quiet" type="button" disabled={same} onClick={() => setValues(start)}>Reset</button>
         </div>
+      </div>
+    </details>
+  );
+}
+
+const biggest = 'The biggest assumption';
+
+// How a case with its own model was worked out.
+export function Working({ store }) {
+  const { measure, method: [open, assumed], source: found, csv: raw } = store;
+  return (
+    <details className="method">
+      <summary>How this is worked out</summary>
+      <p>Every number is invented: the shop, the evidence and what happened next.</p>
+      <p><b>On the day.</b> {open} It plays out 16,384 futures that fit the evidence, and a call is worth its average
+        over all of them. That’s {measure[0].toLowerCase() + measure.slice(1)}</p>
+      <p><b>{biggest}</b>{assumed.slice(biggest.length)}</p>
+      <p><b>What happened</b> is one of those futures. I picked it by hand.</p>
+      {found && <p>{found.before}<a href={found.href}>{found.text}</a>.</p>}
+      <div className="actions">
+        <a className="quiet" href={source + '/blob/main/src/cases.js'}>Read the model</a>
+        {raw && <button className="quiet" onClick={() => saveFile(slug + '-first-test.csv', csv(), 'text/csv')}>Download the counts (.csv)</button>}
       </div>
     </details>
   );

@@ -121,9 +121,10 @@ export function Turntable({ day, share, state }) {
   );
 }
 
-/* ---------- A crate of 100 carts ---------- */
+/* ---------- A crate of 100 ---------- */
 
-export function Crate({ title, kept, back, none }) {
+export function Crate({ title, parts, words = ['kept', 'sent back', 'never ordered'] }) {
+  const [kept, back] = parts;
   return (
     <figure className="crate">
       <figcaption><b>{title}</b></figcaption>
@@ -135,7 +136,7 @@ export function Crate({ title, kept, back, none }) {
           return <g key={i}><circle {...at} r="4.1" fill="var(--ink)" /><circle {...at} r="1.5" fill="var(--orange)" /></g>;
         })}
       </svg>
-      <p><b>{kept}</b> kept, <b className="lost">{back}</b> sent back, <b>{none}</b> never ordered</p>
+      <p>{parts.map((n, i) => n > 0 && <span key={i}>{i > 0 && <i>, </i>}<b className={i === 1 ? 'lost' : undefined}>{n}</b> {words[i]}</span>)}</p>
     </figure>
   );
 }

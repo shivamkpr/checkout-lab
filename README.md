@@ -1,6 +1,6 @@
 # Ship or Hold
 
-[**Make the call**](https://shivamkpr.github.io/checkout-lab/) · [Check your own test](https://shivamkpr.github.io/checkout-lab/#check) · [Try your ship rule](https://shivamkpr.github.io/checkout-lab/#rule) · [How it's worked out](#how-its-worked-out) · [The shop's first test](#the-shops-first-test) · [Run it locally](#run-it-locally)
+[**Make the call**](https://shivamkpr.github.io/checkout-lab/) · [Six cases](https://shivamkpr.github.io/checkout-lab/#cases) · [Check your own test](https://shivamkpr.github.io/checkout-lab/#check) · [Try your ship rule](https://shivamkpr.github.io/checkout-lab/#rule) · [How it's worked out](#how-its-worked-out) · [Run it locally](#run-it-locally)
 
 **One-tap checkout won its A/B test. Would you ship it?**
 
@@ -8,21 +8,54 @@ A record shop removed the confirm step from its checkout and got about four more
 
 Ship it, hold it or change it, and say how sure you are. Then see what your call was worth that day, what happened next, and what the other two calls would have done.
 
-The shop, the test and the money are all invented. This is an exercise in judgment, not a customer study or a business result.
+That's the first of six cases. Two more pages work on your own tests: one checks a result before you ship it, and the other tries your team's rule for shipping.
+
+The shops, the tests and the money are all invented. This is an exercise in judgment, not a customer study or a business result.
 
 ![The results page. One-tap took 81.3 orders per 100 carts against 77.1. So far 3.4 of every 100 one-tap orders have come back, against 2.2, and the final figure is a question mark. Beside the results are three calls to choose from and four levels of confidence.](checkout.png)
 
 ## What it does
 
 - **It keeps the decision apart from the luck.** A good call can end badly. Yours is judged on what you could have known that day, with the outcome shown next to it.
-- **It shows the calls you didn't make.** All three play out side by side over the same 90 days of orders.
-- **It rewards reading the evidence.** After the first shop, the rest are generated, each with its own prices, costs and returns. Every call is the best one about a third of the time, so no habit wins.
-- **It checks your confidence.** After three shops it compares how sure you were with how often you were right.
+- **It shows the calls you didn't make.** All three play out side by side.
+- **It rewards reading the evidence.** Each call is the best one in two of the six cases, so no habit wins. After those, the shops are generated, each with its own prices, costs and returns, and nobody has seen them before.
+- **It checks your confidence.** After three calls it compares how sure you were with how often you were right.
 - **It lets you argue with the model.** Change the price, the cost of a return or how long returns take, and the answer updates.
 - **It's easy to share.** Send a colleague the same shop by link. They see your call only after they make theirs. You can also save the decision as a one-page record.
 
+## Six cases
+
+Each one has a number that looks clear and isn't. They take about two minutes each.
+
+| Case | |
+|---|---|
+| [One-tap won its test](https://shivamkpr.github.io/checkout-lab/#one-tap) | Orders are up. Most returns aren't in yet. |
+| [Where did 1,900 orders go?](https://shivamkpr.github.io/checkout-lab/#orders) | The first one-tap test lost. Find the step, then decide. |
+| [Can this one wait?](https://shivamkpr.github.io/checkout-lab/#wait) | Another shop, another win, and its returns are slow. |
+| [14 wins that don't add up](https://shivamkpr.github.io/checkout-lab/#winners) | The board wants one number for the whole year. |
+| [Cash at the door](https://shivamkpr.github.io/checkout-lab/#cod) | Orders are up 43%. One parcel in four is refused. |
+| [The AI analyst is sure](https://shivamkpr.github.io/checkout-lab/#analyst) | It says ship. The meeting's at four. |
+
+The numbers are invented, but two of the problems are well documented. Netflix found that [adding up its winning tests](https://simonejdemyr.com/docs/estimating-returns-2024.pdf) overstated the gain by 37%. [Meesho's prospectus](https://nsearchives.nseindia.com/corporate/ADV_INE0VDM01015_09DEC2025.pdf) says 75.85% of its cash orders were delivered, against 96.39% of prepaid ones.
+
 <details>
-<summary><b>Spoilers: what each call was worth in the first shop, and what happened</b></summary>
+<summary><b>Spoilers: the best call in each case, and what it made</b></summary>
+
+| Case | The best call | Worth that day | What happened |
+|---|---|---:|---:|
+| One-tap won its test | Hold 21 days | +$10,000 | $0 |
+| Where did 1,900 orders go? | Fix it and test again | +$26,000 | +$40,000 |
+| Can this one wait? | Ship it | +$292,000 | +$369,000 |
+| 14 wins that don't add up | Report about +9% | +$325,000 | +$360,000 |
+| Cash at the door | Offer it to everyone | +₹245,000 | −₹201,000 |
+| The AI analyst is sure | Keep the old checkout | $0 | $0 |
+
+The best call loses money in one of them. That's on purpose: a good bet can still lose, and it shouldn't count against you.
+
+</details>
+
+<details>
+<summary><b>Spoilers: all three calls in the first case</b></summary>
 
 | Call | Worth that day | Nine in ten futures | What happened |
 |---|---:|---:|---:|
@@ -48,7 +81,7 @@ The [sums](src/check.js) are short: a normal approximation for the difference in
 
 Most teams wait for 95% confidence. [Put in your rule](https://shivamkpr.github.io/checkout-lab/#rule), how often your tests clearly win and what a shipped change costs to keep. The page tries that rule on 200,000 simulated tests and shows how much of the profit on offer it keeps.
 
-This is the first shop, when 12 tests in 100 clearly win:
+This is the shop from the first case, when 12 tests in 100 clearly win:
 
 | Keeping a change costs | Ship anything that looks better | Ship the first day it hits 95% | Wait for 95% | The best rule |
 |---:|---:|---:|---:|---:|
@@ -65,11 +98,13 @@ The [model](src/rule.js) leaves out harm a test can't see, like returns that com
 
 When the test ends, three things are still unknown: the real lift, the real return rate and how much faster one-tap orders come back. The model plays out 16,384 combinations that fit the test. A call is worth its average profit over the next 90 days of orders, against keeping the old checkout, once every return is in.
 
-What happened is one of those futures. I picked the first shop's by hand, and it's worse than average. Every other shop's is drawn at random.
+The other cases work the same way, each with its own three or four unknowns. They're listed on the result page, under "How this is worked out".
+
+What happened is one of those futures. In the cases I picked it by hand, and in the first it's worse than average. In the generated shops it's drawn at random.
 
 The assumptions are mine. None of them come from a real shop.
 
-| Assumption | In the first shop |
+| Assumption | In the first case |
 |---|---|
 | How long returns take | About 95% arrive within four weeks and the last one within six |
 | How much faster one-tap returns could arrive | Up to 40% |
@@ -82,43 +117,11 @@ The assumptions are mine. None of them come from a real shop.
 
 Hold and Change each rely on one more sample, so either can still give the wrong answer. The model leaves out repeat purchases, lost trust, support time and fraud. Most of these would make unwanted orders look even worse.
 
-The [model](src/engine.js) is plain functions, and so is the [shop generator](src/stores.js). One of the [tests](model.test.js) plays the first shop 4,000 times and checks that each call earns, on average, what the page said it was worth.
+The [model](src/engine.js) is plain functions, and so are the [cases](src/cases.js) and the [shop generator](src/stores.js). One of the [tests](model.test.js) plays the first case 4,000 times and checks that each call earns, on average, what the page said it was worth.
 
 ### In a real shop
 
 I'd agree with finance on the smallest win worth having before the test starts, and run it long enough to see the returns. I'd judge it on profit per cart. Orders alone would mislead you, even if you count only the ones people keep: this shop keeps about one more in every 100 carts, and shipping still loses money. I'd also put one-tap behind a switch, so it could be turned off the same day.
-
-## The shop's first test
-
-Before one-tap won, it lost. Banks approved 95% of payments in both groups, yet the new checkout took 1,900 fewer orders. [Find where they went.](https://shivamkpr.github.io/checkout-lab/#first-test)
-
-| Each test has its own control | Control | Variant | Change |
-|---|---:|---:|---:|
-| One-tap: orders from 25,000 carts | 19,380 (77.52%) | 17,480 (69.92%) | −7.60 points |
-| With a fallback Pay button: orders from 25,000 carts | 19,285 (77.14%) | 20,330 (81.32%) | +4.18 points |
-
-This project used to end there, with the repaired version winning and a recommendation to expand it in stages. Returns were only a note about what to check later. Ship or Hold picks up at that win and puts the returns into the decision.
-
-<details>
-<summary><b>How the first test is measured</b></summary>
-
-The [eight rows of counts and the release rule](src/experiment.js) feed the chart, the table and the download. Each test mimics a 50/50 split before checkout loads: 15,000 mobile and 10,000 desktop carts per group, with at most one attempt and one order per cart.
-
-| Event | When to count it | Why |
-|---|---|---|
-| Eligible | The server assigns a qualifying cart, even if the page fails to load | Keeps the denominator stable |
-| Pay shown | A working Pay button becomes visible | Catches a checkout nobody can use |
-| Attempt | The payment provider receives the request | Separates a page failure from a declined card |
-| Order | A confirmed order exists in the ledger | Measures what the shopper got |
-
-- **Main measure:** orders from eligible carts, weighted by cart counts.
-- **Diagnostic:** orders from attempts. Checkout design changes who gets to attempt, so approval alone can't describe every cart.
-- **Release rule:** advance only if the lower end of the 95% interval for overall lift is at least +1 point. On each device, visibility can fall by at most 0.5 points and approval by at most 1.
-- **Intervals:** a normal approximation for independent proportions. The first test runs from −8.37 to −6.83 points and the second from +3.47 to +4.89. The device checks use point estimates.
-
-The cutoffs are choices I made for this exercise, not industry standards.
-
-</details>
 
 ## Run it locally
 

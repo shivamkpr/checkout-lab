@@ -1,6 +1,10 @@
 const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 const minus = '\u2212';
 
+// An invisible joiner stops a line breaking between the sign and the money. Text that leaves the page drops it.
+const joiner = '\u2060';
+export const loose = text => text.replaceAll(joiner, '');
+
 export const count = value => whole.format(value);
 
 // Estimates are rounded so they don't look more exact than they are.
@@ -11,11 +15,11 @@ export function rough(value) {
 
 export function dollars(value, plus = true, sign = '$') {
   const amount = sign + whole.format(Math.abs(value));
-  return value < 0 ? minus + amount : plus && value > 0 ? '+' + amount : amount;
+  return value < 0 ? minus + joiner + amount : plus && value > 0 ? '+' + joiner + amount : amount;
 }
 
-export const about = value => dollars(rough(value));
-export const size = value => dollars(Math.abs(rough(value)), false);
+export const about = (value, sign) => dollars(rough(value), true, sign);
+export const size = (value, sign) => dollars(Math.abs(rough(value)), false, sign);
 export const cents = (value, sign = '$') => sign + value.toFixed(2);
 export const tenth = value => value.toFixed(1).replace('-', minus);
 export const percent = (value, digits = 1) =>

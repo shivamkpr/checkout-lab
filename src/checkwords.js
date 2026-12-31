@@ -1,7 +1,7 @@
 // Everything the page says about a real test.
 import { calibration, isExample, kinds, review, scored } from './check.js';
 import { brand } from './brand.js';
-import { cents, count, dated, dollars, percent, rough, tenth } from './format.js';
+import { cents, count, dated, dollars, loose, percent, rough, tenth } from './format.js';
 
 const capital = text => text[0].toUpperCase() + text.slice(1);
 const points = value => tenth(100 * value);
@@ -120,9 +120,9 @@ export function note(call) {
 
 export function text(call) {
   const { heading, summary, sections } = note(call);
-  return [`# ${heading}`, '', summary, '',
+  return loose([`# ${heading}`, '', summary, '',
     ...sections.flatMap(({ title, lines }) => [`## ${title}`, ...lines.map(line => `- ${line}`), '']),
-    `Made with ${brand}.`, ''].join('\n');
+    `Made with ${brand}.`, ''].join('\n'));
 }
 
 const past = { ship: 'You shipped it.', hold: 'You held.', change: 'You changed it.' };

@@ -62,6 +62,6 @@ export function unsealResult(text, sealed = '') {
 
 export function read(hash) {
   const text = hash.replace(/^#/, '').toLowerCase();
-  const [, id = 'one-tap', sealed] = text.match(/^(one-tap|[0-9a-hjkmnp-tv-z]{5})(?:-([0-9a-hjkmnp-tv-z]{3}))?$/) || [];
+  const [, id = 'one-tap', sealed] = text.match(/^(one-tap|orders|wait|winners|cod|analyst|[0-9a-hjkmnp-tv-z]{5})(?:-([0-9a-hjkmnp-tv-z]{3}))?$/) || [];
   return { id, theirs: sealed ? unseal(id, sealed) : null };
 }

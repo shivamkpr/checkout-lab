@@ -5,7 +5,7 @@ export const choices = ['ship', 'hold', 'change'];
 export const HORIZON = 90; // days of orders that count
 
 const CARD = { rate: 0.029, fixed: 0.3 };
-const DRAWS = 16384;
+export const DRAWS = 16384;
 
 /* ---------- Math helpers ---------- */
 
@@ -165,13 +165,23 @@ function settle(store, f, truth) {
 /* ---------- What each choice is worth on the day ---------- */
 
 export function weigh(store, draws = DRAWS, f = facts(store)) {
-  const values = Object.fromEntries(choices.map(choice => [choice, new Float64Array(draws)]));
   let returns = 0;
-  for (let i = 0; i < draws; i++) {
-    const truth = possible(store, f, point(i));
-    const result = settle(store, f, truth);
-    for (const choice of choices) values[choice][i] = result[choice];
+  const worth = compare(draws, u => {
+    const truth = possible(store, f, u);
     returns += truth.returns / draws;
+    return settle(store, f, truth);
+  });
+  return { ...worth, returns };
+}
+
+// Plays out every future once for each choice. `play` turns seven numbers into what each one earns.
+export function compare(draws, play) {
+  const values = Object.fromEntries(choices.map(choice => [choice, new Float64Array(draws)]));
+  const first = { ship: 0, hold: 0, change: 0 };
+  for (let i = 0; i < draws; i++) {
+    const result = play(point(i));
+    for (const choice of choices) values[choice][i] = result[choice];
+    first[choices.reduce((top, choice) => result[choice] > result[top] ? choice : top)]++;
   }
   const worth = {};
   for (const choice of choices) {
@@ -182,12 +192,13 @@ export function weigh(store, draws = DRAWS, f = facts(store)) {
     worth[choice] = {
       value: sum / draws,
       odds: up / draws,
+      first: first[choice] / draws, // how often it comes out on top
       low: sorted[Math.floor(0.05 * draws)],
       high: sorted[Math.floor(0.95 * draws)],
     };
   }
   const ranked = [...choices].sort((a, b) => worth[b].value - worth[a].value);
-  return { ...worth, best: ranked[0], ranked, returns };
+  return { ...worth, best: ranked[0], ranked };
 }
 
 /* ---------- Day by day ---------- */

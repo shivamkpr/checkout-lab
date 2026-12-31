@@ -1,15 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { choices, judge } from './engine.js';
-import { about } from './format.js';
+import { judge } from './engine.js';
 import { seal } from './link.js';
+import { list, nextCase } from './cases.js';
 import { markdown, record } from './record.js';
 import { site, slug } from './brand.js';
-import { before, calls, colleague, confidence, crate, doing, equation, lesson, outcome, spread, sum, tally, verdict } from './words.js';
+import { before, colleague, confidence, crate, equation, lesson, opening, outcome, sum, tally, verdict } from './words.js';
 import { saveFile } from './save.js';
 import { study } from './study.js';
+import Exhibit from './Exhibit.jsx';
 import { Crate } from './Art.jsx';
-import { Method, Question } from './Model.jsx';
+import { Method, Question, Working } from './Model.jsx';
 import Player from './Player.jsx';
+import Strips from './Strips.jsx';
+import Worth from './Worth.jsx';
 
 function Equation({ bet, luck, result, seen }) {
   const hidden = <span className="unknown">?<span className="sr"> not known yet</span></span>;
@@ -22,46 +25,35 @@ function Equation({ bet, luck, result, seen }) {
   );
 }
 
-function Worth({ store, choice, seen }) {
-  const { worth, actual } = study(store);
-  const names = calls(store);
-  return (
-    <table className="worth">
-      <caption className="sr">What each call was worth on the day, and what happened</caption>
-      <thead><tr><td /><th scope="col">On the day</th><th scope="col">What happened</th></tr></thead>
-      <tbody>{choices.map(key =>
-        <tr key={key} className={key === choice ? 'mine' : undefined}>
-          <th scope="row"><i className={`mark ${key}`} />{names[key].name}
-            {key === choice && <small>Your call</small>}{key === worth.best && <small className="best">Best bet</small>}</th>
-          <td><b>{about(worth[key].value)}</b><span>{spread(worth[key])}</span></td>
-          <td>{seen ? <b>{about(actual[key])}</b> : <span className="unknown">?</span>}</td>
-        </tr>)}
-      </tbody>
-    </table>
-  );
-}
-
 function Lesson({ store }) {
   const { f, worth } = study(store);
-  const { headline, note } = lesson(store, f);
+  const { headline, note } = store.lesson || lesson(store, f);
   const { lift, returns } = store.truth;
   return (
     <section className="lesson">
       <h2>{headline}</h2>
       {note && <p className="aside">{note}</p>}
       <div className="split">
-        <div className="crates">
-          <Crate title="Old checkout" {...crate(f.rate.old, store.usual)} />
-          <Crate title="One-tap" {...crate(f.rate.old + lift, returns)} />
-          <p className="aside">Out of every 100 carts.</p>
-        </div>
+        {store.lesson ? <Exhibit {...store.lesson.figure} />
+          : <div className="crates">
+              <Crate title="Old checkout" parts={crate(f.rate.old, store.usual)} />
+              <Crate title="One-tap" parts={crate(f.rate.old + lift, returns)} />
+              <p className="aside">Out of every 100 carts.</p>
+            </div>}
         <div className="sum">
           <h3>The sum to do on the day</h3>
-          <ol>{sum(store, worth, f).map(line => <li key={line}>{line}</li>)}</ol>
+          <ol>{(store.lesson ? store.lesson.sum(worth) : sum(store, worth, f)).map(line => <li key={line}>{line}</li>)}</ol>
         </div>
       </div>
     </section>
   );
+}
+
+// From one case to the next, then on to shops nobody has seen.
+function Onward({ id, log, onNew }) {
+  const next = list.some(item => item.id === id) && nextCase(id, log.map(call => call.id));
+  return next ? <a className="go" href={'#' + next.id}>Next: {next.title}</a>
+    : <button className="go" onClick={onNew}>Try a shop nobody’s seen</button>;
 }
 
 function Note({ store, choice, sure, address }) {
@@ -117,14 +109,20 @@ export function Send({ address, children = 'Send it to a colleague', copied = 'L
   );
 }
 
-export default function Result({ store, theirs, choice, sure, seen, log, onSeen, onNext, onBack }) {
+export default function Result({ store, theirs, choice, sure, seen, log, onSeen, onNew, onBack }) {
   const { f, worth, actual } = study(store);
+  const own = Boolean(store.settle);
   const judged = judge(worth, actual, choice);
   const title = useRef(null);
   const known = useRef(seen);
   const [state, setState] = useState(seen ? 'done' : 'ready');
   const here = location.protocol === 'file:' ? site : location.origin + location.pathname;
   const address = `${here}#${store.id}-${seal(store.id, choice, sure)}`;
+
+  function end() {
+    setState('done');
+    if (!seen) onSeen();
+  }
 
   // When the playback ends, take the reader to the verdict.
   useEffect(() => {
@@ -137,31 +135,34 @@ export default function Result({ store, theirs, choice, sure, seen, log, onSeen,
   return (
     <main className="after">
       <div className="verdict">
-        <h1 tabIndex="-1" ref={title} key={String(seen)}>{seen ? verdict(worth, actual, judged, choice)
-          : `On the day, ${doing[choice]} was worth about ${about(worth[choice].value)}.`}</h1>
+        <h1 tabIndex="-1" ref={title} key={String(seen)}>{seen ? verdict(worth, actual, judged, choice, store.wrong)
+          : opening(store, worth, choice)}</h1>
         <p className="lede">{seen ? outcome(store, f, actual, choice) : before(store, worth, choice)}</p>
-        <Equation {...equation(worth, actual, choice)} seen={seen} />
-        {seen && <p className="aside">{confidence(worth, choice, sure)}{theirs && ' ' + colleague(worth, theirs, choice)}</p>}
-        {!seen && <button className="go" disabled={state === 'playing'} onClick={() => setState('playing')}>Play the next 90 days</button>}
+        <Equation {...equation(worth, actual, choice, store.sign)} seen={seen} />
+        {seen && <p className="aside">{confidence(worth, choice, sure, store)}{theirs && ' ' + colleague(worth, theirs, choice, store)}</p>}
+        {!seen && <button className="go" disabled={state === 'playing'} onClick={() => setState('playing')}>
+          {own ? 'Find out what happened' : 'Play the next 90 days'}</button>}
       </div>
-      <Player store={store} choice={choice} state={state} onPlay={() => setState('playing')}
-        onEnd={() => { setState('done'); if (!seen) onSeen(); }} />
-      <div className="table"><Worth store={store} choice={choice} seen={seen} /></div>
+      {own ? <Strips store={store} choice={choice} state={state} onEnd={end} />
+        : <>
+            <Player store={store} choice={choice} state={state} onPlay={() => setState('playing')} onEnd={end} />
+            <div className="table"><Worth store={store} choice={choice} seen={seen} /></div>
+          </>}
       {seen && <>
         <Lesson store={store} />
         <section className="next">
           {log.length > 1 && <p>{tally(log)}</p>}
           <div className="actions">
-            <button className="go" onClick={onNext}>Try a different shop</button>
+            <Onward id={store.id} log={log} onNew={onNew} />
             <Send address={address} />
             <Note store={store} choice={choice} sure={sure} address={address} />
             <button className="quiet" onClick={onBack}>See the evidence again</button>
             <a className="quiet" href="#check">Check a test of your own</a>
           </div>
         </section>
-        <Question store={store} key={store.id} />
+        {!own && <Question store={store} key={store.id} />}
       </>}
-      <Method seen={seen} />
+      {own ? <Working store={store} /> : <Method seen={seen} />}
     </main>
   );
 }

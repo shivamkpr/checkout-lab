@@ -7,6 +7,8 @@ import { about, apart, cents, count, dollars, percent, plain, rough, size, tenth
 
 export const doing = { ship: 'shipping', hold: 'holding', change: 'changing it' };
 export const short = { ship: 'Ship', hold: 'Hold', change: 'Change' };
+// The same, for a case that names its own calls.
+export const act = (store, choice) => (store?.doing || doing)[choice];
 const capital = text => text[0].toUpperCase() + text.slice(1);
 const weeks = n => ['one week', 'two weeks', 'three weeks', 'four weeks', 'five weeks', 'six weeks'][n - 1];
 const did = { ship: 'shipped it', hold: 'held', change: 'changed it' };
@@ -20,6 +22,7 @@ const share = odds => odds < 0.05 ? 'almost none' : odds > 0.95 ? 'almost all'
   : odds >= 0.45 && odds < 0.55 ? 'about half' : `about ${Math.round(odds * 10)} in 10`;
 
 export function calls(store) {
+  if (store.calls) return store.calls;
   const { days, cost } = store.retest;
   return {
     ship: { name: 'Ship it', detail: 'Everyone gets one-tap today.' },
@@ -92,6 +95,7 @@ export function evidence(store, f) {
 /* ---------- The bet, before anyone knows how it went ---------- */
 
 export function odds(store, worth, choice) {
+  if (store.settle) return `It comes out on top in ${share(worth[choice].first)} of the futures that fit the evidence.`;
   const chance = worth[choice].odds;
   const futures = `${share(chance)} of the futures that fit this test`;
   if (choice === 'ship') return `${capital(futures)} end ahead of the old checkout.`;
@@ -103,17 +107,22 @@ export function odds(store, worth, choice) {
 // The call is judged before anyone knows how it went.
 export function before(store, worth, choice) {
   return `${odds(store, worth, choice)} ` + (choice === worth.best ? 'That was the best of the three.'
-    : `The best of the three was ${doing[worth.best]}, at about ${about(worth[worth.best].value)}.`);
+    : `The best of the three was ${act(store, worth.best)}` + (rough(worth[worth.best].value)
+      ? `, at about ${about(worth[worth.best].value, store.sign)}.` : ', because the others lose money.'));
 }
 
-export const spread = worth => `${about(worth.low)} to ${about(worth.high)}`;
+export const opening = (store, worth, choice) => `On the day, ${act(store, choice)} was worth ` +
+  (rough(worth[choice].value) ? `about ${about(worth[choice].value, store.sign)}.` : 'nothing either way.');
+
+export const spread = (worth, sign) => `${about(worth.low, sign)} to ${about(worth.high, sign)}`;
 
 /* ---------- What happened ---------- */
 
-export function verdict(worth, actual, judged, choice) {
+export function verdict(worth, actual, judged, choice, wrong) {
   const { best } = worth;
   if (judged.call === 'best') return actual[choice] < 0
     ? 'The best of the three, and it still lost.' : 'The best of the three.';
+  if (wrong) return wrong[choice];
   if (judged.call === 'close') return 'Nearly the best of the three.';
   if (judged.call === 'losing') return actual[choice] > 0 ? 'You got away with it.'
     : judged.fortune === 'bad' ? 'A losing bet, then bad luck.' : 'A losing bet.';
@@ -125,6 +134,7 @@ export function verdict(worth, actual, judged, choice) {
 }
 
 export function outcome(store, f, actual, choice) {
+  if (store.settle) return store.outcome[choice];
   const { truth } = store;
   const limit = (f.money.keep - f.base / (f.rate.old + truth.lift)) / f.money.swing;
   if (choice === 'ship') {
@@ -149,16 +159,18 @@ export function outcome(store, f, actual, choice) {
   return `The undo kept ${percent(truth.changed.lift / truth.lift, 0)} of the win and brought returns to ${percent(truth.changed.returns)}. After paying for the second test, you finished ${size(actual.change)} ${actual.change > 0 ? 'ahead' : 'behind'}.`;
 }
 
-export function confidence(worth, choice, sure) {
+export function confidence(worth, choice, sure, store) {
   return `You were ${levels[sure].toLowerCase()}. ` + (choice === worth.best
     ? 'On the day, it was the best bet.'
-    : `On the day, ${doing[worth.best]} was the better bet.`);
+    : `On the day, ${act(store, worth.best)} was the better bet.`);
 }
 
-export function colleague(worth, theirs, choice) {
+export function colleague(worth, theirs, choice, store) {
+  const bet = worth[theirs.choice].value;
   const sure = levels[theirs.sure].toLowerCase();
   return theirs.choice === choice ? `Your colleague made the same call, and was ${sure}.`
-    : `Your colleague ${did[theirs.choice]}, and was ${sure}. On the day, that was worth about ${about(worth[theirs.choice].value)}.`;
+    : `Your colleague ${store?.settle ? `chose “${store.calls[theirs.choice].name}”` : did[theirs.choice]}, and was ${sure}. ` +
+      `On the day, that was worth ${rough(bet) ? `about ${about(bet, store?.sign)}` : 'nothing either way'}.`;
 }
 
 // After a few shops: are you beating a habit, and are you as good as you think?
@@ -218,14 +230,14 @@ export function sum(store, worth, f) {
   ];
 }
 
-// Carts out of 100, as whole ones that still add up.
-export function crate(rate, returns) {
-  const parts = [100 * rate * (1 - returns), 100 * rate * returns, 100 * (1 - rate)];
+// Three shares of 100, as whole ones that still add up.
+export function whole(parts) {
   const filled = parts.map(Math.floor);
   const order = [0, 1, 2].sort((a, b) => (parts[b] - filled[b]) - (parts[a] - filled[a]));
   for (let i = 0; filled[0] + filled[1] + filled[2] < 100; i++) filled[order[i]]++;
-  return { kept: filled[0], back: filled[1], none: filled[2] };
+  return filled;
 }
+export const crate = (rate, returns) => whole([100 * rate * (1 - returns), 100 * rate * returns, 100 * (1 - rate)]);
 
 /* ---------- The next 90 days, as they play ---------- */
 
@@ -263,8 +275,8 @@ export function captions(store, actual) {
 /* ---------- Bet plus luck is what happened ---------- */
 
 // Worked out from the rounded figures, so the line on the page adds up.
-export function equation(worth, actual, choice) {
+export function equation(worth, actual, choice, sign) {
   const bet = rough(worth[choice].value);
   const result = rough(actual[choice]);
-  return { bet: dollars(bet), luck: dollars(result - bet), result: dollars(result) };
+  return { bet: dollars(bet, true, sign), luck: dollars(result - bet, true, sign), result: dollars(result, true, sign) };
 }

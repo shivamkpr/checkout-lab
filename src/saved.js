@@ -1,6 +1,7 @@
 // Your calls, kept in this browser and nowhere else.
 import { mistakes } from './check.js';
 import { choices } from './engine.js';
+import { levels, read } from './link.js';
 
 const key = 'ship-or-hold.calls';
 
@@ -41,6 +42,18 @@ export function restore(text) {
   for (const call of good) if (!merged.get(call.id)?.result) merged.set(call.id, call);
   return store(key, [...merged.values()].sort((a, b) => b.made.localeCompare(a.made))) ? good.length : null;
 }
+
+/* ---------- The calls made on the invented shops ---------- */
+
+const logKey = 'ship-or-hold.log';
+const played = entry => Boolean(entry && read('#' + entry.id).id === entry.id
+  && choices.includes(entry.choice) && choices.includes(entry.best) && levels[entry.sure]);
+
+export function log() {
+  const list = store(logKey);
+  return Array.isArray(list) ? list.filter(played) : [];
+}
+export const keepLog = list => store(logKey, list);
 
 export const newId = () => Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36).padStart(2, '0');
 

@@ -32,7 +32,7 @@ export default function Intro({ store, theirs, onStart }) {
           <span>A minute or two. No sign-up.</span>
         </div>
         {store === flagship && <p className="aside">Ran a test of your own? <a href="#check">See what its win can afford.</a><br />
-          Looking for the 1,900 missing orders? <a href="#first-test">That’s the first test.</a></p>}
+          Looking for the 1,900 missing orders? <a href="#orders">They have their own case.</a></p>}
       </div>
       <div className="scene">
         <Cover record={store.record} className="backdrop" preserveAspectRatio="xMidYMid slice" />
