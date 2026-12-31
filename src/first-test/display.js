@@ -1,10 +1,11 @@
-import { policy } from './experiment.js';
+import { policy } from '../experiment.js';
+import { brand } from '../brand.js';
 
 const numbers = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
-export const count = value => numbers.format(value);
+export const count = value => numbers.format(value).replace('-', '\u2212');
 export const pct = value => count(value) + '%';
-export const pp = value => (value > 0 ? '+' : '') + count(value) + ' pp';
-export const interval = ({ low, high }) => count(low) + ' to ' + count(high) + ' pp';
+export const points = value => (value > 0 ? '+' : '') + count(value) + ' points';
+export const interval = ({ low, high }) => count(low) + ' to ' + count(high) + ' points';
 export const gap = value => value === 0
   ? 'The same number of orders'
   : count(Math.abs(value)) + (value < 0 ? ' fewer orders' : ' more orders');
@@ -29,7 +30,7 @@ export const rule = 'Advance only if the lower end of the 95% interval for check
 export function note(test, result, choice) {
   const { conversion, approval, orderGap, control } = result.all;
   return [
-    '# Checkout Lab: ' + test.name, '',
+    '# ' + brand + ': ' + test.name, '',
     'Fictional record store. Synthetic carts only. No estimate of real sales.', '',
     'Your call: ' + choice + '.',
     consequence(result, choice),
@@ -38,26 +39,15 @@ export function note(test, result, choice) {
     '## All devices',
     '- ' + gap(orderGap) + ' in the variant with ' + count(control.eligible) + ' eligible carts per arm.',
     '- Orders / eligible carts: ' + pct(conversion.a) + ' to ' + pct(conversion.b) +
-      ' (' + pp(conversion.delta) + '; approximate 95% interval ' + interval(conversion) + ').',
+      ' (' + points(conversion.delta) + '; approximate 95% interval ' + interval(conversion) + ').',
     '- Orders / attempted payments: ' + pct(approval.a) + ' to ' + pct(approval.b) + '.', '',
     '## Per-device checks (variant minus control)',
-    ...result.segments.map(s => '- ' + s.device + ': button visibility ' + pp(s.visibility.delta) +
-      ', approval ' + pp(s.approval.delta) + ', checkout completion ' + pp(s.conversion.delta) + '.'),
+    ...result.segments.map(s => '- ' + s.device + ': button visibility ' + points(s.visibility.delta) +
+      ', approval ' + points(s.approval.delta) + ', checkout completion ' + points(s.conversion.delta) + '.'),
     '', '## Next step',
     result.advance
       ? 'Expand in stages. Continue measuring visibility, orders, duplicate charges and refunds. Pause if a guardrail breaks.'
       : 'Keep the current checkout. Verify mobile button rendering, add a fallback, then test again against a fresh control.',
     '', 'Each test uses a new cohort. The comparison is within a test, not between the two variants.',
   ].join('\n');
-}
-
-export function saveFile(filename, content, type) {
-  const url = URL.createObjectURL(new Blob([content], { type: type + ';charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

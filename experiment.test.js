@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { comparison, csv, evaluate, outcomes, stages, tests } from './src/experiment.js';
-import { choices, note } from './src/display.js';
+import { choices, note } from './src/first-test/display.js';
 
 const launch = tests[0].rows;
 const repaired = tests[1].rows;

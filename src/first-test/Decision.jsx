@@ -1,24 +1,25 @@
 import React from 'react';
-import { choices, consequence, interval, note, pp, rule, saveFile } from './display.js';
+import { saveFile } from '../save.js';
+import { choices, consequence, interval, note, points, rule } from './display.js';
 
 function Check({ label, metric, ok }) {
   return (
     <li>
       <span>{label}</span>
-      <strong>{metric ? pp(metric.delta) : 'No data'}</strong>
+      <strong>{metric ? points(metric.delta) : 'No data'}</strong>
       <span className={ok ? 'gain' : 'loss'}>{ok ? 'Pass' : 'Stop'}</span>
     </li>
   );
 }
 
-export default function Decision({ test, result, choice, onChoose, onNext }) {
-  const { all, guardrails, advance, primaryPass } = result;
+export default function Decision({ test, result, choice, onChoose }) {
+  const { all, guardrails, primaryPass } = result;
   return (
     <section className="decision" aria-labelledby="decide">
       <div className="ask">
         <div>
           <h2 id="decide">Would you roll this out?</h2>
-          <p>Your call applies to both devices. <a href="#checks">See the rule</a></p>
+          <p>Your call applies to both devices.</p>
         </div>
         <div className="choices" role="group" aria-label="Your rollout decision">
           {choices.map(option =>
@@ -31,17 +32,17 @@ export default function Decision({ test, result, choice, onChoose, onNext }) {
         {choice && (
           <div className="result">
             <div>
-              <span className="caption">Your call: {choice}</span>
-              <h3>{advance ? 'The rule allows a gradual rollout.' : 'The rule says to pause.'}</h3>
+              <p>Your call: {choice}</p>
+              <h3>The rule says to pause.</h3>
               <p>{consequence(result, choice)}</p>
               <div className="links">
-                {onNext && <button className="primary" onClick={onNext}>Check the repair &rarr;</button>}
-                <button className="text-btn" onClick={() => saveFile(advance ? 'repair-decision.md' : 'launch-decision.md',
+                <a className="go" href="#one-tap">See the test after the repair</a>
+                <button className="text-btn" onClick={() => saveFile('launch-decision.md',
                   note(test, result, choice), 'text/markdown')}>Save decision (.md)</button>
               </div>
             </div>
             <div>
-              <p><b>All carts:</b> {pp(all.conversion.delta)} completion. The approximate 95% interval
+              <p><b>All carts:</b> {points(all.conversion.delta)} completion. The approximate 95% interval
                 is {interval(all.conversion)}. Its lower end {primaryPass ? 'clears' : 'misses'} the target.</p>
               <ul>{guardrails.map(g =>
                 <React.Fragment key={g.device}>
@@ -51,7 +52,7 @@ export default function Decision({ test, result, choice, onChoose, onNext }) {
             </div>
           </div>)}
       </div>
-      <p id="checks"><strong>Release rule.</strong> {rule}</p>
+      <p className="checks"><strong>Release rule.</strong> {rule}</p>
     </section>
   );
 }

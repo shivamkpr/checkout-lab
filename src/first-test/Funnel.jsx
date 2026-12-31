@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { devices, outcomes, reasons, stages } from './experiment.js';
-import { count, pct, pp } from './display.js';
+import { devices, outcomes, reasons, stages } from '../experiment.js';
+import { count, pct, points } from './display.js';
 
 const labels = ['Eligible carts', 'Pay button shown', 'Payment attempted', 'Order placed'];
 
@@ -18,9 +18,9 @@ function Rate({ label, metric, primary }) {
   return (
     <div className="rate">
       <span>{label}</span>
-      <div><b>{pct(metric.a)}</b> <span aria-label="to">&rarr;</span> <b>{pct(metric.b)}</b>
+      <div><b>{pct(metric.a)}</b> to <b>{pct(metric.b)}</b>
         <span className={'delta ' + (primary ? (metric.delta < 0 ? 'loss' : 'gain') : '')}>
-          {pp(metric.delta)}
+          {points(metric.delta)}
         </span>
       </div>
     </div>

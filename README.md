@@ -1,24 +1,103 @@
-# Checkout Lab
+# Ship or Hold
 
-[**Try the demo**](https://shivamkpr.github.io/checkout-lab/) · [The decision](#the-decision) · [Run locally](#run-locally)
+[**Make the call**](https://shivamkpr.github.io/checkout-lab/) · [How it's worked out](#how-its-worked-out) · [The shop's first test](#the-shops-first-test) · [Run it locally](#run-it-locally)
 
-**The bank approved 95% of payment attempts in both groups. The new checkout still had 1,900 fewer orders.** A shopper who never sees Pay never reaches the bank.
+**One-tap checkout won its A/B test. Would you ship it?**
 
-I built a short, interactive experiment for a fictional record store. You can try the broken cart, decide whether to roll out one-tap checkout and compare your call with a rule set before the test. All counts are invented. This is a product decision exercise, not a live store, customer study or sales claim.
+A record shop removed the confirm step from its checkout and got about four more orders in every 100 carts. More orders are coming back too, and most returns haven't arrived yet. You have to decide now.
 
-![Checkout Lab: compare the two funnels, try each checkout and choose a rollout action.](checkout.png)
+Ship it, hold it or change it, and say how sure you are. Then see what your call was worth that day, what happened next, and what the other two calls would have done.
 
-## Try it
+The shop, the test and the money are all invented. This is an exercise in judgment, not a customer study or a business result.
 
-1. Choose **Mobile**, then **Rates**. Select a funnel row to see which carts stopped there. Try paying in the replay, then switch it to **Variant**.
-2. Check **Desktop** before choosing **Hold**, **Fix & retest** or **Expand gradually**. Changing the filter never changes the release rule.
-3. Open **After the repair**. Try the fallback and make a second call. Download both cohorts as a CSV or save your decision and the evidence as Markdown.
+![The results page. One-tap took 81.3 orders per 100 carts against 77.1. So far 3.4 of every 100 one-tap orders have come back, against 2.2, and the final figure is a question mark. Beside the results are three calls to choose from and four levels of confidence.](checkout.png)
 
-The replay illustrates one cart. Your clicks do not change the counts. Decisions stay in memory until you reload. No accounts, analytics or payments.
+## What it does
 
-### Run locally
+- **It keeps the decision apart from the luck.** A good call can end badly. Yours is judged on what you could have known that day, with the outcome shown next to it.
+- **It shows the calls you didn't make.** All three play out side by side over the same 90 days of orders.
+- **It rewards reading the evidence.** After the first shop, the rest are generated, each with its own prices, costs and returns. Every call is the best one about a third of the time, so no habit wins.
+- **It checks your confidence.** After three shops it compares how sure you were with how often you were right.
+- **It lets you argue with the model.** Change the price, the cost of a return or how long returns take, and the answer updates.
+- **It's easy to share.** Send a colleague the same shop by link. They see your call only after they make theirs. You can also save the decision as a one-page record.
 
-With Node.js 22.12+ and npm:
+<details>
+<summary><b>Spoilers: what each call was worth in the first shop, and what happened</b></summary>
+
+| Call | Worth that day | Nine in ten futures | What happened |
+|---|---:|---:|---:|
+| Ship it | −$48,000 | −$198,000 to +$72,000 | −$163,000 |
+| Hold 21 days | +$10,000 | $0 to +$55,000 | $0 |
+| Change it | +$3,300 | −$11,000 to +$24,000 | +$2,200 |
+
+All of this is profit against keeping the old checkout. A kept order earns $6.39 and a returned one costs $18.61, so the win can afford 8.9% of one-tap orders coming back. The usual rate is 8%. In the end 11.4% came back.
+
+Shipping looks right at first. Extra sales count on the day and returns arrive late, so the shop is ahead for the first two weeks. Then it falls behind and stays there.
+
+</details>
+
+## How it's worked out
+
+When the test ends, three things are still unknown: the real lift, the real return rate and how much faster one-tap orders come back. The model plays out 16,384 combinations that fit the test. A call is worth its average profit over the next 90 days of orders, against keeping the old checkout, once every return is in.
+
+What happened is one of those futures. I picked the first shop's by hand, and it's worse than average. Every other shop's is drawn at random.
+
+The assumptions are mine. None of them come from a real shop.
+
+| Assumption | In the first shop |
+|---|---|
+| How long returns take | About 95% arrive within four weeks and the last one within six |
+| How much faster one-tap returns could arrive | Up to 40% |
+| Card fee, lost on a return | 2.9% plus $0.30 |
+| Hold | Wait 21 days, until about 95% of the test's returns are in, then ship only if the win still pays |
+| Change | Add a ten-minute undo and run a second test: 28 days, $8,000 |
+| What the undo does | Keeps 65% to 95% of the win, with returns up to 12% above normal |
+
+**The 40% matters most.** This early, faster returns look the same as more returns, so the test can't settle it. At 0%, changing it is the best call. Above about 60%, shipping pays on average. You can move it on the page.
+
+Hold and Change each rely on one more sample, so either can still give the wrong answer. The model leaves out repeat purchases, lost trust, support time and fraud. Most of these would make unwanted orders look even worse.
+
+The [model](src/engine.js) is plain functions, and so is the [shop generator](src/stores.js). One of the [tests](model.test.js) plays the first shop 4,000 times and checks that each call earns, on average, what the page said it was worth.
+
+### In a real shop
+
+I'd agree with finance on the smallest win worth having before the test starts, and run it long enough to see the returns. I'd judge it on orders people keep, not orders placed. I'd also keep one-tap behind a switch, so it could be turned off the same day.
+
+## The shop's first test
+
+Before one-tap won, it lost. Banks approved 95% of payments in both groups, yet the new checkout took 1,900 fewer orders. [Find where they went.](https://shivamkpr.github.io/checkout-lab/#first-test)
+
+| Each test has its own control | Control | Variant | Change |
+|---|---:|---:|---:|
+| One-tap: orders from 25,000 carts | 19,380 (77.52%) | 17,480 (69.92%) | −7.60 points |
+| With a fallback Pay button: orders from 25,000 carts | 19,285 (77.14%) | 20,330 (81.32%) | +4.18 points |
+
+This project used to end there, with the repaired version winning and a recommendation to expand it in stages. Returns were only a note about what to check later. Ship or Hold picks up at that win and puts the returns into the decision.
+
+<details>
+<summary><b>How the first test is measured</b></summary>
+
+The [eight rows of counts and the release rule](src/experiment.js) feed the chart, the table and the download. Each test mimics a 50/50 split before checkout loads: 15,000 mobile and 10,000 desktop carts per group, with at most one attempt and one order per cart.
+
+| Event | When to count it | Why |
+|---|---|---|
+| Eligible | The server assigns a qualifying cart, even if the page fails to load | Keeps the denominator stable |
+| Pay shown | A working Pay button becomes visible | Catches a checkout nobody can use |
+| Attempt | The payment provider receives the request | Separates a page failure from a declined card |
+| Order | A confirmed order exists in the ledger | Measures what the shopper got |
+
+- **Main measure:** orders from eligible carts, weighted by cart counts.
+- **Diagnostic:** orders from attempts. Checkout design changes who gets to attempt, so approval alone can't describe every cart.
+- **Release rule:** advance only if the lower end of the 95% interval for overall lift is at least +1 point. On each device, visibility can fall by at most 0.5 points and approval by at most 1.
+- **Intervals:** a normal approximation for independent proportions. The first test runs from −8.37 to −6.83 points and the second from +3.47 to +4.89. The device checks use point estimates.
+
+The cutoffs are choices I made for this exercise, not industry standards.
+
+</details>
+
+## Run it locally
+
+With Node.js 22.12 or later:
 
 ```sh
 npm ci
@@ -26,49 +105,12 @@ npm run build
 npm run preview
 ```
 
-Open [localhost:4173](http://127.0.0.1:4173), or double-click the built **dist/index.html**. That single file includes all styles, scripts, artwork and dependency notices and works offline. For development use `npm run dev`; for the model and export tests use `npm test`.
+Open [localhost:4173](http://127.0.0.1:4173), or double-click **dist/index.html**. The build is one file with everything in it, so it works offline. Use `npm run dev` while you work on it and `npm test` to run the tests.
 
-The demo is a copy of that built file at **docs/index.html**. After a change, build again and replace it.
+The live page is a copy of that file at **docs/index.html**. After a change, build again and replace it.
 
-## The decision
+## Privacy
 
-The store wants more returning shoppers to finish an order. Removing the last confirmation might save a tap. It might also create duplicate or unintended purchases. I would start with in-stock carts that already have a valid address and saved card. Otherwise a missing address could look like a checkout failure.
+There are no accounts, analytics or server. Your calls stay in your browser. A shared link carries your call in scrambled form, so a colleague won't read it by accident, but it isn't encrypted.
 
-| Each test has its own control | Control | Variant | Change | My call |
-|---|---:|---:|---:|---|
-| One-tap: orders / 25,000 eligible carts | 19,380 (77.52%) | 17,480 (69.92%) | -7.60 pp | Stop. Keep the original checkout. |
-| With a fallback: orders / 25,000 eligible carts | 19,285 (77.14%) | 20,330 (81.32%) | +4.18 pp | Expand in stages, with a rollback switch. |
-
-**Why I stopped the first test.** On mobile, 3,600 variant carts never saw Pay, compared with 60 in control. That is 3,540 more carts without the option to pay, not 3,540 lost sales. Mobile orders were down 2,280. Desktop gained 380. The store ended up with 1,900 fewer orders across equally sized groups.
-
-**What I would change.** Serve the original Pay button if one-tap fails to initialize. Make sure only one handler can submit the payment. Verify the missing action by reproducing the failure and checking the event stream against the order ledger. Missing tracking and a missing button can look the same in a funnel.
-
-**Why I would expand the repair.** In a new, independent test, 99.7% of carts in each arm saw Pay on each device. Completion rose on both devices. The variant had 1,045 more orders than its own control. These are not recovered orders from test one. The test compares the whole repaired flow with the original checkout, not the fallback in isolation.
-
-## Measurement contract
-
-The [eight input rows and decision logic](src/experiment.js) are the source for the chart, raw table and downloads. Each test mimics a 50/50 split **before** checkout renders: 15,000 mobile and 10,000 desktop carts per arm. Counts are nested, with at most one attempt and one order per cart. An approved attempt always creates an order in this example.
-
-| Event | When to count it | Why |
-|---|---|---|
-| Eligible | The server assigns a qualifying cart, even if rendering fails | Stable denominator |
-| Pay shown | An enabled payment action becomes visible | Detect an unreachable checkout |
-| Attempt | The payment provider receives the request | Separate a rendering failure from a decline |
-| Order | A confirmed order exists in the ledger | Measure the shopper's outcome |
-
-In a real experiment, use a stable assignment, deduplicate by cart and reconcile client events with server orders. Track repeated attempts separately. Do not drop carts that never render.
-
-- **Primary:** orders / eligible carts. Weight by cart counts, not by averaging device percentages.
-- **Diagnostic:** orders / attempts. Attempting is itself affected by checkout design. The approval measure cannot tell us what happened to all assigned carts.
-- **Rule:** advance only if the lower end of the approximate 95% interval for overall completion lift is at least +1 percentage point (pp). On **each** device, visibility may fall by at most 0.5 pp and approval by at most 1 pp. Missing rates block expansion.
-- **Why these cutoffs:** for this exercise, one additional order per 100 carts is worth the change. Even a small loss of access matters, so visibility has a tighter limit. These are illustrative choices, not industry standards.
-
-For independent control and variant proportions `a` and `b`, the interval in pp is `100 * ((b - a) +/- 1.96 * sqrt(a*(1-a)/na + b*(1-b)/nb))`. It runs from -8.37 to -6.83 pp in the first test and +3.47 to +4.89 pp in the second. The device checks use point estimates. These fixed counts illustrate a rule, not a statistical finding about real people.
-
-## What would change my mind
-
-Before a real launch I would agree on the minimum worthwhile improvement with finance, size the test, choose a fixed readout window, and check assignment balance and logging. I would compare completed, non-refunded orders per eligible shopper after the return window, not just initial orders. A rise in duplicate charges, refunds or support contacts would pause expansion even if the lab's rule passed.
-
-To test the lab itself, give a reviewer the assignment **"Decide what ships and tell me who could still be harmed."** Without prompting, record whether they check both devices, name the missing denominator and compare the repair with its own control. Report completions over attempts and the mistakes, not just positive feedback. No usability results are claimed here.
-
-This is a personal portfolio prototype. An AI coding assistant helped design and implement it.
+This is a personal project. An AI coding assistant helped design and build it.
