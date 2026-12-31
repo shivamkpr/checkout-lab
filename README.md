@@ -1,6 +1,6 @@
 # Ship or Hold
 
-[**Make the call**](https://shivamkpr.github.io/checkout-lab/) · [How it's worked out](#how-its-worked-out) · [The shop's first test](#the-shops-first-test) · [Run it locally](#run-it-locally)
+[**Make the call**](https://shivamkpr.github.io/checkout-lab/) · [Check your own test](https://shivamkpr.github.io/checkout-lab/#check) · [How it's worked out](#how-its-worked-out) · [The shop's first test](#the-shops-first-test) · [Run it locally](#run-it-locally)
 
 **One-tap checkout won its A/B test. Would you ship it?**
 
@@ -35,6 +35,14 @@ All of this is profit against keeping the old checkout. A kept order earns $6.39
 Shipping looks right at first. Extra sales count on the day and returns arrive late, so the shop is ahead for the first two weeks. Then it falls behind and stays there.
 
 </details>
+
+## Check your own test
+
+[Put in the counts from an A/B test](https://shivamkpr.github.io/checkout-lab/#check) and what an order earns. It checks that the split was even, then tells you how high returns, refunds, cancellations or chargebacks can go before the win stops paying.
+
+Make the call there and say how sure you are that the win will hold. You get a one-page record, a link that asks a colleague for their call before showing yours, and a calendar reminder for the day the late orders are in. Enter the final rate that day and it scores your forecast. After about 20, it can tell you whether you're as good a judge as you feel.
+
+The [sums](src/check.js) are short: a normal approximation for the difference in conversion, and one break-even rate. The limit is the rate at which the new version earns no more than the old one, if the old version stays at your normal rate.
 
 ## How it's worked out
 
@@ -111,6 +119,8 @@ The live page is a copy of that file at **docs/index.html**. After a change, bui
 
 ## Privacy
 
-There are no accounts, analytics or server. Your calls stay in your browser. A shared link carries your call in scrambled form, so a colleague won't read it by accident, but it isn't encrypted.
+There are no accounts, analytics or server. Your calls, and any numbers you put in, stay in your browser.
+
+A link you share carries what's needed to open it: your call in scrambled form, so a colleague won't read it by accident, and your numbers if it's your own test. It isn't encrypted. The calendar reminder's link does the same unless you untick the box. All of it sits after the # in the address, which browsers don't send to servers.
 
 This is a personal project. An AI coding assistant helped design and build it.

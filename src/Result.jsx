@@ -97,7 +97,7 @@ function Note({ store, choice, sure, address }) {
   );
 }
 
-function Send({ address }) {
+export function Send({ address, children = 'Send it to a colleague' }) {
   const [sent, setSent] = useState(null);
   async function send() {
     try {
@@ -110,7 +110,7 @@ function Send({ address }) {
   }
   return (
     <>
-      <button className="plain" onClick={send}>Send it to a colleague</button>
+      <button className="plain" onClick={send}>{children}</button>
       <p className="sent" role="status">{sent === 'copied' && 'Link copied. They’ll make the call before they see yours.'}
         {sent === 'blocked' && <label>Copy this link: <input readOnly value={address} onFocus={event => event.target.select()} /></label>}</p>
     </>
@@ -156,6 +156,7 @@ export default function Result({ store, theirs, choice, sure, seen, log, onSeen,
             <Send address={address} />
             <Note store={store} choice={choice} sure={sure} address={address} />
             <button className="quiet" onClick={onBack}>See the evidence again</button>
+            <a className="quiet" href="#check">Check a test of your own</a>
           </div>
         </section>
         <Question store={store} key={store.id} />

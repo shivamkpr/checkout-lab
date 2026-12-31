@@ -16,7 +16,7 @@ export function dollars(value, plus = true) {
 
 export const about = value => dollars(rough(value));
 export const size = value => dollars(Math.abs(rough(value)), false);
-export const cents = value => '$' + value.toFixed(2);
+export const cents = (value, sign = '$') => sign + value.toFixed(2);
 export const tenth = value => value.toFixed(1).replace('-', minus);
 export const percent = (value, digits = 1) =>
   String(Number((100 * value).toFixed(digits))).replace('-', minus) + '%';
@@ -33,3 +33,8 @@ export function apart(a, b) {
   while (digits < 3 && percent(a, digits) === percent(b, digits)) digits++;
   return [percent(a, digits), percent(b, digits)];
 }
+
+// "Thu 21 Jan 2027", from a date or from "2027-01-21".
+export const dated = value => new Intl.DateTimeFormat('en-US',
+  { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(typeof value === 'string' ? new Date(value + 'T12:00') : value);
+export const iso = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(n => String(n).padStart(2, '0')).join('-');

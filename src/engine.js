@@ -21,7 +21,7 @@ export function random(seed) {
 }
 
 // Share of a normal curve below z (Abramowitz and Stegun 26.2.17).
-function below(z) {
+export function below(z) {
   const t = 1 / (1 + 0.2316419 * Math.abs(z));
   const tail = 0.3989422804 * Math.exp(-z * z / 2) * t * (0.31938153 + t * (-0.356563782
     + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));

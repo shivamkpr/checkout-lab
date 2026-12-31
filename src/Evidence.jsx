@@ -6,14 +6,14 @@ import { study } from './study.js';
 import { Cover } from './Art.jsx';
 
 // Two figures side by side, or one on its own. Open a row to see where they come from.
-function Row({ label, note, how, old, tap, value }) {
+export function Row({ label, note, how, old, tap, value, names = ['Old checkout', 'One-tap'] }) {
   return (
     <details className="row">
       <summary>
         <span className="label">{label}{note && <small>{note}</small>}</span>
         {value ? <b className="figure only">{value}</b> : <>
-          <span className="figure"><span className="sr">Old checkout: </span>{old}</span>
-          <b className="figure"><span className="sr">One-tap: </span>{tap === '?' ? <span className="unknown">?</span> : tap}</b>
+          <span className="figure"><span className="sr">{names[0]}: </span>{old}</span>
+          <b className="figure"><span className="sr">{names[1]}: </span>{tap === '?' ? <span className="unknown">?</span> : tap}</b>
         </>}
       </summary>
       <p>{how}</p>
@@ -21,10 +21,10 @@ function Row({ label, note, how, old, tap, value }) {
   );
 }
 
-function Pick({ name, value, chosen, children }) {
+export function Pick({ name, value, chosen, onChange, children }) {
   return (
     <label className="pick">
-      <input type="radio" name={name} value={value} defaultChecked={chosen} required />
+      <input type="radio" name={name} value={value} defaultChecked={chosen} onChange={onChange} required />
       {children}
     </label>
   );
