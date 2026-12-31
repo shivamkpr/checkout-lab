@@ -99,6 +99,11 @@ test('the README quotes the model correctly', () => {
   const { kept, returned } = evidence(flagship, f);
   for (const quote of ['# ' + brand, site, kept.value, returned.value]) assert.ok(readme.includes(quote), quote);
 
+  // "This shop keeps about one more in every 100 carts, and shipping still loses money."
+  const { lift, returns } = flagship.truth;
+  const kept100 = 100 * ((f.rate.old + lift) * (1 - returns) - f.rate.old * (1 - flagship.usual));
+  assert.ok(Math.round(kept100) === 1 && actual.ship < 0);
+
   // "At 0%, changing it is the best call. Above about 60%, shipping pays on average."
   const faster = sooner => weigh({ ...flagship, sooner });
   assert.equal(faster(0).best, 'change');

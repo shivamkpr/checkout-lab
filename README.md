@@ -61,7 +61,7 @@ The [model](src/engine.js) is plain functions, and so is the [shop generator](sr
 
 ### In a real shop
 
-I'd agree with finance on the smallest win worth having before the test starts, and run it long enough to see the returns. I'd judge it on orders people keep, not orders placed. I'd also keep one-tap behind a switch, so it could be turned off the same day.
+I'd agree with finance on the smallest win worth having before the test starts, and run it long enough to see the returns. I'd judge it on profit per cart. Orders alone would mislead you, even if you count only the ones people keep: this shop keeps about one more in every 100 carts, and shipping still loses money. I'd also put one-tap behind a switch, so it could be turned off the same day.
 
 ## The shop's first test
 
