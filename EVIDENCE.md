@@ -61,6 +61,7 @@ The footer says all this is happening and has a "Don't count me" button. Someone
 1. Create a PostHog project in the EU region. Check that **Discard client IP data** is on.
 2. Check that a note in the footer and a way out are enough where your visitors are. Some places want a yes before a page saves anything it doesn't need.
 3. Paste the project's key, which starts with `phc_`, into [docs/measure.json](docs/measure.json) and commit it.
-4. In PostHog, chart `opened` and `finished`, each split by `version`.
+4. Open the site in a private window and check that one `opened` message arrives. Until then this has only been tested against a stand-in.
+5. In PostHog, chart `opened` and `finished`, each split by `version`. Start after your own visit, so it isn't counted.
 
 To stop it, empty the key.

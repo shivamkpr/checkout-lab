@@ -18,8 +18,8 @@ function eligible() {
     && !Object.keys(localStorage).some(name => name.startsWith('ship-or-hold.'));
 }
 
-async function setting() {
-  const answer = await fetch(site + 'measure.json', { cache: 'no-cache', signal: AbortSignal.timeout(600) });
+async function setting(limit) {
+  const answer = await fetch(site + 'measure.json', { cache: 'no-cache', signal: AbortSignal.timeout(limit) });
   const { key, host } = await answer.json();
   return /^phc_\w+$/.test(key) && /^https:\/\/[\w.]+$/.test(host) ? { key, host } : null;
 }
@@ -39,7 +39,7 @@ export async function arrive() {
   const last = store(key);
   if (versions.includes(last?.version)) return last.version;
   try {
-    const on = eligible() && await setting();
+    const on = eligible() && await setting(600);
     if (!on) return usual;
     const version = versions[Math.floor(versions.length * Math.random())];
     if (!store(key, { version, at: Date.now() })) return usual;
@@ -60,7 +60,7 @@ export async function reached(id) {
   if (!last || last.done) return;
   store(key, { ...last, done: true });
   try {
-    const on = await setting();
+    const on = await setting(20000); // The opening couldn't wait this long. Nothing's waiting now.
     if (on) send(on, 'finished', last.version);
   } catch { /* It isn't worth a retry. */ }
 }

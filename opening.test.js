@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as wait } from 'node:timers/promises';
 import { site } from './src/brand.js';
 import { arrive, counted, leave, reached } from './src/opening.js';
 
@@ -17,11 +18,14 @@ function visit({ address = site, browser = {}, kept = {}, setting = async () => 
   globalThis.location = new URL(address);
   globalThis.localStorage = Object.assign(new Shelf(), kept);
   Object.defineProperty(globalThis, 'navigator', { value: browser, configurable: true });
-  globalThis.fetch = async (url, { body } = {}) => {
+  globalThis.fetch = async (url, { body, signal } = {}) => {
     if (body) return sent.push({ url, ...JSON.parse(body) });
     asked += 1;
     assert.equal(url, site + 'measure.json');
-    return { json: setting };
+    return { json: () => new Promise((done, stop) => {
+      signal.addEventListener('abort', () => stop(signal.reason));
+      setting().then(done, stop);
+    }) };
   };
   return arrive();
 }
@@ -55,6 +59,17 @@ test('nobody is counted unless it’s switched on, and it’s their first look a
   sent = [];
   assert.equal(await arrive(), 'decision', 'no storage');
   assert.deepEqual(sent, [], 'no storage');
+});
+
+test('a slow connection can’t hold up the opening or lose a finish', async () => {
+  const slow = async () => { await wait(800); return on; };
+  assert.equal(await visit({ setting: slow }), 'decision');
+  assert.deepEqual([sent, counted()], [[], null]);
+
+  let asks = 0;
+  await visit({ setting: () => asks++ ? slow() : Promise.resolve(on) });
+  await reached('one-tap');
+  assert.deepEqual(sent.map(({ event }) => event), ['opened', 'finished']);
 });
 
 test('a new visitor is counted once for opening it and once for finishing it', async context => {
