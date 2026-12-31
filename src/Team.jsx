@@ -6,7 +6,7 @@ import { newSeed } from './stores.js';
 import { study } from './study.js';
 import { ballot, count, feeling, named, reveal, talk } from './team.js';
 import { calls, equation } from './words.js';
-import { base } from './Calls.jsx';
+import { linkTo } from './doors.js';
 import { Shelf } from './Cases.jsx';
 import { Lesson, Send } from './Result.jsx';
 
@@ -56,7 +56,7 @@ function Collect({ id, title, start, go, amend }) {
             <h2>Send the invite</h2>
             <p>Put it in your team’s chat. Everyone gets the same evidence, makes the call alone and pastes back one sealed line.</p>
             <div className="actions">
-              <Send address={`${base()}#vote/${id}`} message={invite} copied="Invite copied. Paste it in your team’s chat.">Send the invite</Send>
+              <Send address={linkTo('#vote/' + id)} message={invite} copied="Invite copied. Paste it in your team’s chat.">Send the invite</Send>
               <button className="quiet" onClick={() => { amend({ text }); go({ text }, '#vote/' + id); }}>Cast your own vote</button>
             </div>
           </li>

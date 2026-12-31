@@ -3,7 +3,8 @@ import { judge } from './engine.js';
 import { seal } from './link.js';
 import { list, nextCase } from './cases.js';
 import { markdown, record } from './record.js';
-import { site, slug } from './brand.js';
+import { slug } from './brand.js';
+import { linkTo } from './doors.js';
 import { before, colleague, confidence, crate, equation, lesson, opening, outcome, sum, tally, verdict } from './words.js';
 import { saveFile } from './save.js';
 import { study } from './study.js';
@@ -116,8 +117,7 @@ export default function Result({ store, theirs, choice, sure, seen, log, onSeen,
   const title = useRef(null);
   const known = useRef(seen);
   const [state, setState] = useState(seen ? 'done' : 'ready');
-  const here = location.protocol === 'file:' ? site : location.origin + location.pathname;
-  const address = `${here}#${store.id}-${seal(store.id, choice, sure)}`;
+  const address = linkTo(`#${store.id}-${seal(store.id, choice, sure)}`);
 
   function end() {
     setState('done');

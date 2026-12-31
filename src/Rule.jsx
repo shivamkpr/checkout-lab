@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { faded } from './asos.js';
-import { site, source } from './brand.js';
+import { source } from './brand.js';
+import { linkTo } from './doors.js';
 import { example, isExample, mistakes, pack } from './check.js';
 import { callIt } from './checkwords.js';
 import { count } from './format.js';
@@ -109,7 +110,6 @@ export default function Rule({ given }) {
   const settled = answer && answer.rule === rule;
   const shown = answer && ruleReading(answer.rule, answer.result);
   const [says, number, rest] = shown ? shown.says : [' keeps ', null, ' of the profit on offer.'];
-  const here = location.protocol === 'file:' ? site : location.origin + location.pathname;
 
   return (
     <main className={'check rule' + (settled ? '' : ' running')}>
@@ -144,7 +144,7 @@ export default function Rule({ given }) {
       </div>
       <Real rule={rule} />
       <div className="next actions">
-        <Send address={`${here}#${write(rule)}`} copied={`Link copied. It opens with ${rule.test ? 'this rule and your numbers' : 'this rule'} filled in.`}>Send this to your team</Send>
+        <Send address={linkTo('#' + write(rule))} copied={`Link copied. It opens with ${rule.test ? 'this rule and your numbers' : 'this rule'} filled in.`}>Send this to your team</Send>
         <a className="quiet" href="#check">Check a test of your own</a>
       </div>
       <details className="method">

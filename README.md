@@ -150,7 +150,7 @@ npm run preview
 
 Open [localhost:4173](http://127.0.0.1:4173), or double-click **dist/index.html**. The build is one file with everything in it, so it works offline. Use `npm run dev` while you work on it and `npm test` to run the tests.
 
-The live page is a copy of that file at **docs/index.html**. After a change, build again and replace it.
+The live site is **docs**. After a change, build again and copy everything in **dist** over it. The small folders in there give each case's link its own title and picture.
 
 ## Privacy
 

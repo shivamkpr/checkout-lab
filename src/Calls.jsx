@@ -4,12 +4,12 @@ import { callIt, ending, fixed, note, options, pattern, text, theirCall } from '
 import { reminder } from './calendar.js';
 import { dated, iso } from './format.js';
 import { sealCall, sealResult } from './link.js';
-import { site, slug } from './brand.js';
+import { slug } from './brand.js';
+import { linkTo } from './doors.js';
 import { calls, carry, forget, keep, restore } from './saved.js';
 import { saveFile } from './save.js';
 import { Send } from './Result.jsx';
 
-export const base = () => location.protocol === 'file:' ? site : location.origin + location.pathname;
 const file = call => slug + '-' + (callIt(call.test).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'test');
 
 function Copy({ text: content }) {
@@ -28,7 +28,7 @@ function Remind({ call }) {
     saveFile(file(call) + '.ics', reminder({
       id, day: due, title: `Check the ${many}: ${callIt(test)}`,
       note: `You said: ${call.why}\nPut in the final rate to see whether your call held up.`,
-      link: `${base()}#calls/${id}${whole ? '/' + carry(call) : ''}`,
+      link: linkTo(`#calls/${id}${whole ? '/' + carry(call) : ''}`),
     }), 'text/calendar');
   }
   return (
@@ -72,7 +72,7 @@ export function Call({ call: opened, carried, amend }) {
   const all = calls();
   const kept = all.some(({ id }) => id === call.id);
   const about = pattern(all);
-  const link = `${base()}#check/${pack(test)}/${sealCall(pack(test), choice, sure)}`;
+  const link = linkTo(`#check/${pack(test)}/${sealCall(pack(test), choice, sure)}`);
 
   function finish(result) {
     const next = { ...call, result };
