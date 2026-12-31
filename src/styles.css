@@ -282,10 +282,10 @@ legend { padding: 0; font-size: 1.55rem; font-weight: 720; line-height: 1.2; let
 .sent:empty { display: none; }
 .sent input { width: min(100%, 420px); min-height: 44px; margin-top: 6px; padding: 8px 12px; border: 1px solid var(--groove); border-radius: 6px; font: inherit; }
 
-.after > details { margin-inline: var(--sides); padding-inline: 0; border-top: 1px solid var(--line); }
-.after summary { padding-block: 18px; font-weight: 650; }
-.after details > p { max-width: 68ch; margin-bottom: 14px; }
-.after details > :last-child { margin-bottom: 32px; }
+.after > details, .check > details { margin-inline: var(--sides); padding-inline: 0; border-top: 1px solid var(--line); }
+.after summary, .method summary { padding-block: 18px; font-weight: 650; }
+.after details > p, .method > p { max-width: 68ch; margin-bottom: 14px; }
+.after details > :last-child, .method > :last-child { margin-bottom: 32px; }
 
 .bench { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px clamp(32px, 6vw, 88px); align-items: start; }
 .knobs { display: grid; gap: 18px; }
@@ -406,7 +406,48 @@ dialog [role="status"]:empty { display: none; }
 .file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .history > .aside { max-width: none; padding-bottom: 48px; }
 
-/* Only where there's a real pointer, or the color sticks after a tap. */@media (hover: hover) {
+/* ---------- Try your ship rule ---------- */
+
+.rule .numbers { display: grid; gap: 20px; }
+.rule .numbers h2:not(:first-child) { margin-top: 12px; padding-top: 24px; border-top: 1px solid var(--line); }
+.choose { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 8px; }
+.choose.of-2 { --n: 2; }
+.choose.of-4 { --n: 4; }
+.choose.of-5 { --n: 5; }
+.choose legend { margin-bottom: 9px; font: 600 .97rem/1.3 "Libre Franklin", sans-serif; letter-spacing: 0; }
+.choose .pick { display: grid; place-items: center; min-height: 48px; padding: 7px 8px; background: var(--white); font-size: .95rem; line-height: 1.25; text-align: center; }
+.choose .pick:has(:checked) { background: var(--butter); }
+.choose b { font-weight: 600; }
+.choose .aside { grid-column: 1 / -1; }
+
+.shares, .rule .sheet { transition: opacity .2s; }
+.running .shares, .running .answers .sheet { opacity: .45; }
+.shares ol { display: grid; gap: 15px; margin-top: 18px; }
+.shares li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 5px 16px; line-height: 1.25; }
+.shares b { font: 740 1.3rem/1 var(--display); letter-spacing: -.02em; }
+.shares i { grid-column: 1 / 3; justify-self: start; height: 14px; min-width: 2px; border-radius: 2px; background: var(--groove); transition: width .4s ease-out; }
+.shares li::after { content: ""; grid-column: 1 / 3; grid-row: 2; height: 14px; border-radius: 2px; background: #18282512; }
+.shares i { grid-row: 2; z-index: 1; }
+.shares .best i { background: var(--ink); }
+.shares .yours { padding: 14px 16px 16px; margin-inline: -16px; border-radius: 10px; background: var(--butter); font-weight: 650; }
+.shares .yours i { background: var(--orange); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.rule .heads span:last-child { grid-column: 2 / 4; }
+
+.real { padding-block: clamp(36px, 5vw, 64px); background: var(--white); }
+.real h2 { max-width: 26ch; font-size: clamp(1.7rem, 3.2vw, 2.7rem); }
+.real h2 ~ p { max-width: 68ch; margin-top: 14px; }
+.dots { display: flex; gap: 24px clamp(20px, 3vw, 44px); margin-block: 28px 24px; }
+.dots figure { flex: 1 1 0; min-width: 0; }
+.dots figcaption { min-height: 2.6em; font-size: .95rem; line-height: 1.3; }
+.dots figcaption b { font: 740 1.3rem/1 var(--display); }
+.dots div { display: grid; grid-template-columns: repeat(auto-fill, 15px); margin-top: 10px; }
+.dots i { width: 11px; height: 11px; margin: 0 0 4px; border-radius: 50%; background: var(--green); }
+.dots .back i { background: var(--orange); }
+.dots .never i { background: none; box-shadow: inset 0 0 0 1.5px var(--groove); }
+.rule .next { padding-block: clamp(28px, 4vw, 44px); }
+
+/* Only where there's a real pointer, or the color sticks after a tap. */
+@media (hover: hover) {
   .go:not(:disabled, :active):hover { background: #ff8a64; }
   .plain:hover { background: var(--white); }
   .pay:hover { background: #2c423e; }
@@ -439,6 +480,9 @@ dialog [role="status"]:empty { display: none; }
   .side { position: static; scroll-margin-top: 12px; }
   .jump { display: grid; position: fixed; z-index: 2; inset: auto 0 0; padding: 36px var(--edge) 14px; background: linear-gradient(#f7f6f100, var(--paper) 50%); pointer-events: none; }
   .jump .go { pointer-events: auto; }
+  .jump span { display: flex; align-items: baseline; justify-content: center; gap: 7px; min-height: 48px; padding: 11px 18px; border-radius: 99px; background: var(--butter); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .jump b { font: 740 1.25rem/1.2 var(--display); }
+  .jump b:first-of-type { margin-right: 14px; }
 
   .player { display: flex; flex-direction: column; gap: 20px; padding-block: 20px 28px; }
   .deck { grid-template-columns: 124px 1fr; align-items: center; gap: 18px; }
@@ -450,6 +494,10 @@ dialog [role="status"]:empty { display: none; }
   .tag { margin-left: 3px; font-size: .92rem; }
   .split, .bench, .desk, .saved .desk { grid-template-columns: minmax(0, 1fr); }
   .quietly nav { display: none; }
+  header:not(.quietly) { flex-wrap: wrap; height: auto; padding-block: 8px 6px; gap: 0 20px; }
+  header:not(.quietly) nav { flex-wrap: wrap; flex-basis: 100%; gap: 0 clamp(16px, 5vw, 28px); margin: 0; }
+  .dots { flex-direction: column; }
+  .dots figcaption { min-height: 0; }
 }
 
 @media (max-width: 560px) {

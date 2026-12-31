@@ -35,6 +35,14 @@ test('each kind of result gets its own answer', () => {
   assert.equal(reading(example).weeks, '');
 });
 
+test('money is shown in the currency you picked', () => {
+  for (const currency of ['$', '€', '£', '₹']) {
+    const checked = change(example, { currency });
+    const said = JSON.stringify([reading(checked), worth(checked, 0.1), note(call({ test: checked })), ending(call({ test: checked, result: { back: 9, on: '2027-02-01' } }))]);
+    assert.deepEqual([...new Set(said.match(/[$€£₹]/g))], [currency]);
+  }
+});
+
 test('bad numbers are named, not guessed at', () => {
   assert.deepEqual(mistakes(example), {});
   const wrong = part => Object.keys(mistakes(change(example, part)));

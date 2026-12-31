@@ -57,7 +57,7 @@ export function review(test) {
   const profit = (back, gain = lift) => month * ((rate.a + gain) * perOrder(back) - base);
   return {
     split,
-    rate, lift, low, high, swing, usual, month, profit,
+    rate, lift, low, high, swing, usual, month, profit, perOrder: perOrder(usual),
     limit: limit(lift), limits: [limit(low), limit(high)],
     fullWeeks: days % 7 === 0,
     state: split.off ? 'split' : perOrder(usual) <= 0 ? 'unprofitable' : lift <= 0 ? 'lost' : low <= 0 ? 'unclear' : 'won',

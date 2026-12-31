@@ -6,15 +6,15 @@ import { count, dated, iso } from './format.js';
 import { Pick, Row } from './Evidence.jsx';
 import { keep, newId, store } from './saved.js';
 
-const draftKey = 'ship-or-hold.draft';
+export const draftKey = 'ship-or-hold.draft';
 const numbers = ['a.people', 'b.people', 'a.orders', 'b.orders', 'usual', 'earn', 'cost', 'days', 'weeks'];
 const at = (test, key) => key.split('.').reduce((value, part) => value[part], test);
 const show = (key, value) => /people|orders/.test(key) ? count(value) : String(value);
 const parse = text => text.trim() === '' ? NaN : Number(text.replace(/[,\s%$€£₹]/g, ''));
 
-const typed = test => ({ ...Object.fromEntries(numbers.map(key => [key, show(key, at(test, key))])),
+export const typed = test => ({ ...Object.fromEntries(numbers.map(key => [key, show(key, at(test, key))])),
   name: test.name, kind: test.kind, currency: test.currency, uneven: test.uneven });
-const made = fields => {
+export const made = fields => {
   const value = Object.fromEntries(numbers.map(key => [key, parse(fields[key])]));
   return {
     name: fields.name.trim().slice(0, 80), kind: fields.kind, currency: fields.currency, uneven: Boolean(fields.uneven),
@@ -23,7 +23,7 @@ const made = fields => {
   };
 };
 
-function Box({ name, label, hint, wrong, fields, set, onPaste, before, after, hidden, wide }) {
+export function Box({ name, label, hint, wrong, fields, set, onPaste, before, after, hidden, wide }) {
   const id = 'in-' + name.replace('.', '-');
   return (
     <div className={'box' + (wrong ? ' wrong' : '') + (wide ? ' wide' : '')}>
@@ -204,6 +204,7 @@ export default function Check({ given, theirs, ended, go }) {
           <h2>Make the call before the meeting does</h2>
           <p>Write it down now and you’ll know later whether you were right or just lucky. You’ll get a one-page record,
             a link for a second opinion and a date to look again.</p>
+          <p>Not sure where your team should draw the line? <a href="#rule">Try your ship rule.</a></p>
           <p className="aside">Everything stays in this browser. No sign-up, no server, no tracking of what you type.</p>
         </div>
         {!broken && !r.split.off ? <Decide test={test} r={r} onSave={save} key={pack({ ...test, name: '' })} />

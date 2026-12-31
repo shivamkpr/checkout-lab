@@ -9,8 +9,8 @@ export function rough(value) {
   return Math.round(value / step) * step || 0;
 }
 
-export function dollars(value, plus = true) {
-  const amount = '$' + whole.format(Math.abs(value));
+export function dollars(value, plus = true, sign = '$') {
+  const amount = sign + whole.format(Math.abs(value));
   return value < 0 ? minus + amount : plus && value > 0 ? '+' + amount : amount;
 }
 

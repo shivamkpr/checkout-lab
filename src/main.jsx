@@ -4,6 +4,7 @@ import { brand, source } from './brand.js';
 import { unpack } from './check.js';
 import { newSeed, openStore } from './stores.js';
 import { read, unsealCall, unsealResult } from './link.js';
+import { readRule } from './rule.js';
 import { calls, open as openCall } from './saved.js';
 import { study } from './study.js';
 import { Wordmark } from './Art.jsx';
@@ -13,6 +14,7 @@ import Evidence from './Evidence.jsx';
 import FirstTest from './first-test/FirstTest.jsx';
 import Intro from './Intro.jsx';
 import Result from './Result.jsx';
+import Rule from './Rule.jsx';
 import './styles.css';
 
 // The address says which page, and the history entry says how far along you are.
@@ -30,13 +32,20 @@ function here() {
     const call = saved || state.call || openCall(parts[1]);
     return { page, id: call ? call.id : '', call, carried: Boolean(!saved && !state.call && call) };
   }
+  if (page === 'rule') return { page, id: parts.join('/'), given: readRule(...parts) };
   if (page === 'first-test') return { page, id: '' };
   return { page: 'case', ...read(location.hash), step: 'intro', ...state };
 }
 
 const names = {
   evidence: 'The results', result: 'The call', 'first-test': 'Where did 1,900 orders go?',
-  check: 'Check my test', calls: 'My calls',
+  check: 'Check my test', rule: 'Try your ship rule', calls: 'My calls',
+};
+
+const mine = 'Your numbers stay in this browser. The cases are invented, and nothing in them is a real business result.';
+const notes = {
+  check: mine, calls: mine,
+  rule: 'The 200,000 tests and the record shop are invented. The ASOS results are real.',
 };
 
 const opened = new Map();
@@ -47,7 +56,7 @@ function open(id) {
 
 function Header({ page }) {
   const mine = calls().length > 0;
-  const links = [['check', 'Check my test'], ...(mine ? [['calls', 'My calls']] : [])];
+  const links = [['check', 'Check my test'], ['rule', 'Ship rules'], ...(mine ? [['calls', 'My calls']] : [])];
   return (
     <header className={page === 'case' ? 'quietly' : undefined}>
       <a href="#one-tap"><Wordmark /></a>
@@ -107,11 +116,11 @@ function App() {
         onNext={() => go({ step: 'evidence' }, '#' + newSeed())}
         onBack={() => go({ step: 'evidence', choice, sure })} />}
       {page === 'check' && <Check key={id} given={at.given} theirs={at.theirs} ended={at.ended} go={go} />}
+      {page === 'rule' && <Rule key={id} given={at.given} />}
       {page === 'calls' && (at.call ? <Call key={id} call={at.call} carried={at.carried} amend={amend} /> : <Calls key="list" go={go} />)}
       {page === 'first-test' && <FirstTest />}
       <footer>
-        <p>{page === 'check' || page === 'calls' ? 'Your numbers stay in this browser. The cases are invented, and nothing in them is a real business result.'
-          : 'The shop, the tests and the money are all invented. Nothing here is a real business result.'}</p>
+        <p>{notes[page] || 'The shop, the tests and the money are all invented. Nothing here is a real business result.'}</p>
         <p>Made by <a href="https://www.linkedin.com/in/shivamkapoor1607">Shivam Kapoor</a> with an AI coding assistant.{' '}
           <a href={source}>See the code</a>{page !== 'first-test' && <> or <a href="#first-test">the shop’s first test</a></>}.</p>
       </footer>

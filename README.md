@@ -1,6 +1,6 @@
 # Ship or Hold
 
-[**Make the call**](https://shivamkpr.github.io/checkout-lab/) · [Check your own test](https://shivamkpr.github.io/checkout-lab/#check) · [How it's worked out](#how-its-worked-out) · [The shop's first test](#the-shops-first-test) · [Run it locally](#run-it-locally)
+[**Make the call**](https://shivamkpr.github.io/checkout-lab/) · [Check your own test](https://shivamkpr.github.io/checkout-lab/#check) · [Try your ship rule](https://shivamkpr.github.io/checkout-lab/#rule) · [How it's worked out](#how-its-worked-out) · [The shop's first test](#the-shops-first-test) · [Run it locally](#run-it-locally)
 
 **One-tap checkout won its A/B test. Would you ship it?**
 
@@ -43,6 +43,23 @@ Shipping looks right at first. Extra sales count on the day and returns arrive l
 Make the call there and say how sure you are that the win will hold. You get a one-page record, a link that asks a colleague for their call before showing yours, and a calendar reminder for the day the late orders are in. Enter the final rate that day and it scores your forecast. After about 20, it can tell you whether you're as good a judge as you feel.
 
 The [sums](src/check.js) are short: a normal approximation for the difference in conversion, and one break-even rate. The limit is the rate at which the new version earns no more than the old one, if the old version stays at your normal rate.
+
+## Try your ship rule
+
+Most teams wait for 95% confidence. [Put in your rule](https://shivamkpr.github.io/checkout-lab/#rule), how often your tests clearly win and what a shipped change costs to keep. The page tries that rule on 200,000 simulated tests and shows how much of the profit on offer it keeps.
+
+This is the first shop, when 12 tests in 100 clearly win:
+
+| Keeping a change costs | Ship anything that looks better | Ship the first day it hits 95% | Wait for 95% | The best rule |
+|---:|---:|---:|---:|---:|
+| $5,000 | 73% | 53% | 44% | 75% |
+| $20,000 | Loses money | 42% | 53% | 59% |
+
+So there's no one right bar. When a change is cheap to keep, waiting for 95% turns down three in four of the changes worth shipping. When it's expensive, shipping anything that looks better loses money. This project's own first rule, a full point at the low end of the range, keeps 2% in the cheap case.
+
+The page also uses 78 real tests that [ASOS published](https://osf.io/64jsb/). 225 of 381 results passed 95% confidence at some point while they ran. By the end, 120 of those had dropped back. That's a fair warning about looking early, but it can't say what a rule would have earned, because nobody knows the true effects.
+
+The [model](src/rule.js) leaves out harm a test can't see, like returns that come later. If a change could do that, use a stricter rule.
 
 ## How it's worked out
 
@@ -119,8 +136,8 @@ The live page is a copy of that file at **docs/index.html**. After a change, bui
 
 ## Privacy
 
-There are no accounts, analytics or server. Your calls, and any numbers you put in, stay in your browser.
+There are no accounts, analytics or server. Your calls, your ship rule and any numbers you put in stay in your browser.
 
-A link you share carries what's needed to open it: your call in scrambled form, so a colleague won't read it by accident, and your numbers if it's your own test. It isn't encrypted. The calendar reminder's link does the same unless you untick the box. All of it sits after the # in the address, which browsers don't send to servers.
+A link you share carries what's needed to open it: your call in scrambled form, so a colleague won't read it by accident, and your numbers if it's your own test or your own ship rule. It isn't encrypted. The calendar reminder's link does the same unless you untick the box. All of it sits after the # in the address, which browsers don't send to servers.
 
 This is a personal project. An AI coding assistant helped design and build it.
